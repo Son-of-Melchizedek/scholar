@@ -19,15 +19,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.scholar.learning.data.ScholarRepository
+import com.scholar.learning.data.prefs.ScholarPrefs
 import com.scholar.learning.ui.components.GlassBottomNav
 import com.scholar.learning.ui.navigation.ScholarDestination
 import com.scholar.learning.ui.navigation.ScholarRoutes
 import com.scholar.learning.ui.screens.PlaceholderScreen
+import com.scholar.learning.ui.screens.home.HomeScreen
+import com.scholar.learning.ui.screens.home.HomeViewModel
 import com.scholar.learning.ui.theme.ScholarDimens
 import com.scholar.learning.ui.theme.ScholarTheme
 
@@ -35,13 +40,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val repository = ScholarRepository(applicationContext)
+        val prefs = ScholarPrefs(applicationContext)
         setContent {
             ScholarTheme(darkMode = false) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    ScholarApp()
+                    ScholarApp(repository = repository, prefs = prefs)
                 }
             }
         }
@@ -50,6 +57,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ScholarApp(
+    repository: ScholarRepository,
+    prefs: ScholarPrefs,
     navController: NavHostController = rememberNavController()
 ) {
     var darkMode by rememberSaveable { mutableStateOf(false) }
@@ -63,7 +72,12 @@ fun ScholarApp(
             modifier = Modifier.fillMaxSize()
         ) {
             composable(ScholarDestination.Home.route) {
-                PlaceholderScreen(title = "Home", subtitle = "Chunk 4 — greeting, hero, continue learning, daily quest")
+                val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory(repository, prefs))
+                HomeScreen(
+                    viewModel = vm,
+                    onCreateCourse = { navController.navigate(ScholarRoutes.CREATE) },
+                    onOpenCourse = { id -> navController.navigate(ScholarRoutes.course(id)) }
+                )
             }
             composable(ScholarDestination.Courses.route) {
                 PlaceholderScreen(title = "Courses", subtitle = "Chunk 5 — tabs, stats, course cards")
