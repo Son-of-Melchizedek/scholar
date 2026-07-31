@@ -155,7 +155,7 @@ fun LessonScreen(
             item {
                 Button(
                     onClick = { viewModel.finishLesson(onNext) },
-                    shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+                    shape = RoundedCornerShape(50),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = palette.positive),
                     modifier = Modifier
                         .fillMaxWidth()

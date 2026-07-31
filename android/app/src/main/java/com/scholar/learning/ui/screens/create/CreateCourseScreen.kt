@@ -25,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -112,7 +113,7 @@ fun CreateCourseScreen(
             if (state.step != CreateStep.TOPIC) {
                 OutlinedButton(
                     onClick = viewModel::back,
-                    shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+                    shape = RoundedCornerShape(50),
                     modifier = Modifier.weight(1f)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, null, modifier = Modifier.width(18.dp))
@@ -126,8 +127,13 @@ fun CreateCourseScreen(
                     else viewModel.next()
                 },
                 enabled = state.canAdvance,
-                shape = RoundedCornerShape(ScholarDimens.radiusSmall),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = palette.primary),
+                shape = RoundedCornerShape(50),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = palette.primary,
+                    contentColor = palette.onPrimary,
+                    disabledContainerColor = palette.border,
+                    disabledContentColor = palette.textSecondary
+                ),
                 modifier = Modifier
                     .weight(2f)
                     .height(ScholarDimens.touchTarget)
@@ -148,18 +154,26 @@ fun CreateCourseScreen(
 @Composable
 private fun StepDots(current: Int, total: Int) {
     val palette = ScholarThemeTokens.palette
-    Row(horizontalArrangement = Arrangement.spacedBy(ScholarDimens.space1)) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         repeat(total) { i ->
             Box(
                 modifier = Modifier
-                    .width(if (i == current) 24.dp else 8.dp)
-                    .height(8.dp)
+                    .width(if (i == current) 28.dp else 10.dp)
+                    .height(10.dp)
                     .clip(CircleShape)
                     .background(
-                        if (i <= current) palette.primary
-                        else palette.primary.copy(alpha = 0.2f)
+                        when {
+                            i < current -> palette.primary.copy(alpha = 0.45f)
+                            i == current -> palette.primary
+                            else -> palette.textSecondary.copy(alpha = 0.35f)
+                        }
                     )
             )
+            if (i < total - 1) Spacer(Modifier.width(ScholarDimens.space1))
         }
     }
 }
@@ -177,6 +191,13 @@ private fun TopicStep(value: String, onChange: (String) -> Unit) {
             singleLine = false,
             minLines = 2,
             shape = RoundedCornerShape(ScholarDimens.radiusCard),
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = palette.primary,
+                unfocusedBorderColor = palette.textSecondary.copy(alpha = 0.45f),
+                focusedContainerColor = palette.surfaceSolid,
+                unfocusedContainerColor = palette.surfaceSolid,
+                cursorColor = palette.primary
+            ),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("topic-input")
@@ -185,14 +206,22 @@ private fun TopicStep(value: String, onChange: (String) -> Unit) {
         Text("Try a suggestion:", style = ScholarType.caption, color = palette.textSecondary)
         Spacer(Modifier.height(ScholarDimens.space2))
         listOf("The Psychology of Habits", "Biblical Greek", "Game Theory").forEach { s ->
-            Text(
-                s,
-                style = ScholarType.body,
-                color = palette.primary,
+            Row(
                 modifier = Modifier
-                    .padding(vertical = ScholarDimens.space1)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(ScholarDimens.radiusSmall))
                     .clickable { onChange(s) }
-            )
+                    .padding(vertical = ScholarDimens.space3, horizontal = ScholarDimens.space1),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    s,
+                    style = ScholarType.bodySmall,
+                    color = palette.onBackground,
+                    modifier = Modifier.weight(1f)
+                )
+                Text("+ Add", style = ScholarType.monoLabel, color = palette.primary)
+            }
         }
     }
 }
@@ -338,7 +367,7 @@ private fun GeneratingState(stage: String, error: String?, onRetry: () -> Unit, 
         )
         if (error != null) {
             Spacer(Modifier.height(ScholarDimens.space4))
-            Button(onClick = onRetry, shape = RoundedCornerShape(ScholarDimens.radiusSmall)) {
+            Button(onClick = onRetry, shape = RoundedCornerShape(50)) {
                 Text("Try Again")
             }
             Spacer(Modifier.height(ScholarDimens.space2))

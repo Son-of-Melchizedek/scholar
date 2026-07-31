@@ -145,7 +145,7 @@ fun ReviewScreen(
         if (!state.revealed) {
             Button(
                 onClick = viewModel::reveal,
-                shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+                shape = RoundedCornerShape(50),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = palette.primary),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -226,7 +226,7 @@ private fun ReviewDone(dueCount: Int, onRestart: () -> Unit, onBack: () -> Unit,
         Spacer(Modifier.height(ScholarDimens.space5))
         Button(
             onClick = onRestart,
-            shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+            shape = RoundedCornerShape(50),
             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = palette.primary)
         ) {
             Text("Review Again")

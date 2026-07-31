@@ -43,11 +43,11 @@ data class ScholarPalette(
 )
 
 val LightScholarPalette = ScholarPalette(
-    primary = PrimaryViolet,
-    onPrimary = Color.White,
-    primaryContainer = SoftLavender,
-    onPrimaryContainer = DeepIndigo,
-    accent = AccentMagenta,
+    primary = PrimaryBrass,
+    onPrimary = DeepBrass,
+    primaryContainer = SoftBrass,
+    onPrimaryContainer = DeepBrass,
+    accent = AccentViolet,
     onAccent = Color.White,
     positive = PositiveGreen,
     warmGold = WarmGold,
@@ -70,12 +70,12 @@ val LightScholarPalette = ScholarPalette(
 )
 
 val DarkScholarPalette = ScholarPalette(
-    primary = PrimaryVioletDark,
-    onPrimary = DeepIndigo,
-    primaryContainer = DeepIndigo,
-    onPrimaryContainer = SoftLavender,
-    accent = AccentMagenta,
-    onAccent = Color.White,
+    primary = PrimaryBrassDark,
+    onPrimary = Color(0xFF1E1708),
+    primaryContainer = Color(0xFF2A2110),
+    onPrimaryContainer = SoftBrass,
+    accent = AccentVioletDark,
+    onAccent = Color(0xFF17102E),
     positive = PositiveGreen,
     warmGold = WarmGold,
     info = InfoBlue,
@@ -107,10 +107,10 @@ data class ScholarAtmosphere(
 
 val AuroraAtmosphere = ScholarAtmosphere(
     name = "Aurora",
-    gradientStart = Color(0xFFEEE9FF),
-    gradientEnd = Color(0xFFFBFAFF),
-    particle = PrimaryViolet,
-    heroTint = Color(0x337657F6)
+    gradientStart = Color(0xFFFBF4E2),
+    gradientEnd = Color(0xFFFEFBF2),
+    particle = PrimaryBrass,
+    heroTint = Color(0x22B98A2F)
 )
 
 val OceanAtmosphere = ScholarAtmosphere(
@@ -247,7 +247,17 @@ fun ScholarTheme(
         MaterialTheme(
             colorScheme = colorScheme,
             shapes = ScholarShapes,
-            typography = MaterialTheme.typography,
+            typography = androidx.compose.material3.Typography(
+                headlineLarge = ScholarType.display,
+                headlineMedium = ScholarType.pageTitle,
+                titleLarge = ScholarType.sectionTitle,
+                titleMedium = ScholarType.cardTitle,
+                bodyLarge = ScholarType.body,
+                bodyMedium = ScholarType.bodySmall,
+                labelLarge = ScholarType.buttonLabel,
+                labelMedium = ScholarType.metadata,
+                labelSmall = ScholarType.caption
+            ),
             content = content
         )
     }

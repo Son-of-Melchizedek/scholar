@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Icon
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scholar.learning.data.model.ChatMessageEntity
+import com.scholar.learning.ui.components.GlassSurface
 import com.scholar.learning.ui.components.PigeonMascot
 import com.scholar.learning.ui.components.PigeonState
 import com.scholar.learning.ui.theme.ScholarDimens
@@ -169,7 +171,7 @@ fun AiHelpScreen(viewModel: AiHelpViewModel, reducedMotion: Boolean = false) {
                 shape = RoundedCornerShape(ScholarDimens.radiusCard),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = palette.primary,
-                    unfocusedBorderColor = palette.border,
+                    unfocusedBorderColor = palette.textSecondary.copy(alpha = 0.45f),
                     focusedContainerColor = palette.surfaceSolid,
                     unfocusedContainerColor = palette.surfaceSolid,
                     cursorColor = palette.primary
@@ -184,8 +186,14 @@ fun AiHelpScreen(viewModel: AiHelpViewModel, reducedMotion: Boolean = false) {
                     .size(ScholarDimens.touchTarget)
                     .clip(CircleShape)
                     .background(
-                        if (state.sending || state.input.isBlank()) palette.border.copy(alpha = 0.5f)
+                        if (state.sending || state.input.isBlank()) palette.textSecondary.copy(alpha = 0.22f)
                         else palette.primary
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = if (state.sending || state.input.isBlank()) palette.textSecondary.copy(alpha = 0.35f)
+                        else Color.Transparent,
+                        shape = CircleShape
                     )
                     .clickable(enabled = !state.sending && state.input.isNotBlank()) { viewModel.send() },
                 contentAlignment = Alignment.Center
@@ -210,45 +218,64 @@ private fun ColumnScope.EmptyChat(onSuggestion: (String) -> Unit, reducedMotion:
         modifier = Modifier
             .weight(1f)
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = ScholarDimens.screenPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
     ) {
-        Spacer(Modifier.height(ScholarDimens.space8))
-        PigeonMascot(state = PigeonState.THINKING, sizeDp = 96, reducedMotion = reducedMotion)
+        PigeonMascot(state = PigeonState.THINKING, sizeDp = 88, reducedMotion = reducedMotion)
         Spacer(Modifier.height(ScholarDimens.space4))
         Text(
             "Ask me anything about what you're learning",
             style = ScholarType.body,
-            color = palette.onBackground,
-            modifier = Modifier.padding(horizontal = ScholarDimens.space4)
+            color = palette.onBackground
         )
-        Spacer(Modifier.height(ScholarDimens.space2))
+        Spacer(Modifier.height(ScholarDimens.space1))
         Text(
             "I explain, quiz, and help you remember.",
             style = ScholarType.caption,
             color = palette.textSecondary
         )
-        Spacer(Modifier.height(ScholarDimens.space5))
-        SUGGESTIONS.forEach { suggestion ->
-            Box(
-                modifier = Modifier
-                    .padding(vertical = ScholarDimens.space1)
-                    .heightIn(min = ScholarDimens.touchTarget)
-                    .clip(RoundedCornerShape(ScholarDimens.radiusSmall))
-                    .background(palette.primary.copy(alpha = 0.10f))
-                    .clickable { onSuggestion(suggestion) }
-                    .padding(horizontal = ScholarDimens.space4, vertical = ScholarDimens.space2),
-                contentAlignment = Alignment.Center
+        Spacer(Modifier.height(ScholarDimens.space6))
+        GlassSurface(shape = RoundedCornerShape(ScholarDimens.radiusCardLarge)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(ScholarDimens.space4)
             ) {
                 Text(
-                    suggestion,
-                    style = ScholarType.caption,
-                    color = palette.primary,
-                    fontWeight = FontWeight.SemiBold
+                    "TRY ASKING",
+                    style = ScholarType.monoLabel,
+                    color = palette.primary
                 )
+                Spacer(Modifier.height(ScholarDimens.space2))
+                SUGGESTIONS.forEach { suggestion ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = ScholarDimens.touchTarget)
+                            .clip(RoundedCornerShape(ScholarDimens.radiusSmall))
+                            .clickable { onSuggestion(suggestion) }
+                            .padding(vertical = ScholarDimens.space2, horizontal = ScholarDimens.space2),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            suggestion,
+                            style = ScholarType.bodySmall,
+                            color = palette.onBackground,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Icon(
+                            Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = null,
+                            tint = palette.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
             }
         }
-        Spacer(Modifier.height(ScholarDimens.space4))
+        Spacer(Modifier.height(ScholarDimens.space8))
     }
 }
 

@@ -202,7 +202,7 @@ private fun CourseHero(
                         )
                         Button(
                             onClick = onContinue,
-                            shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+                            shape = RoundedCornerShape(50),
                             colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = palette.primary)
                         ) {
                             Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(18.dp))

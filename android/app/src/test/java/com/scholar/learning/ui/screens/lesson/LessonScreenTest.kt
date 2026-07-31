@@ -147,7 +147,8 @@ class LessonScreenTest {
                 LessonScreen(vm, onBack = {}, onNext = {})
             }
         }
-        compose.onNodeWithText("Explain simply").performScrollTo().performClick()
+        compose.onNodeWithTag("lesson-scroll").performScrollToNode(hasText("Explain simply"))
+        compose.onNodeWithText("Explain simply").performClick()
 
         // Collect the VM's aiAnswer via flow (test reads state directly).
         val deadline = System.currentTimeMillis() + 8_000

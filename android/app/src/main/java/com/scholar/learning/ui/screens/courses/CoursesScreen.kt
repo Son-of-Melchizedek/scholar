@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
@@ -53,7 +54,8 @@ import com.scholar.learning.ui.theme.ScholarType
 @Composable
 fun CoursesScreen(
     viewModel: CoursesViewModel,
-    onOpenCourse: (Long) -> Unit
+    onOpenCourse: (Long) -> Unit,
+    onCreateCourse: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -111,7 +113,7 @@ fun CoursesScreen(
         // Filtered course list
         if (state.filtered.isEmpty()) {
             item {
-                EmptyCourses(filter = state.filter)
+                EmptyCourses(filter = state.filter, onCreateCourse = onCreateCourse)
             }
         } else {
             items(state.filtered, key = { it.id }) { course ->
@@ -321,7 +323,7 @@ private fun CompletedCourseRow(course: CourseEntity, onClick: () -> Unit) {
 // ─── Empty state ────────────────────────────────────────────────────────────
 
 @Composable
-private fun EmptyCourses(filter: CourseFilter) {
+private fun EmptyCourses(filter: CourseFilter, onCreateCourse: () -> Unit) {
     val palette = ScholarThemeTokens.palette
     Column(
         modifier = Modifier
@@ -331,7 +333,7 @@ private fun EmptyCourses(filter: CourseFilter) {
     ) {
         PigeonMascot(state = PigeonState.IDLE, sizeDp = 96)
         Text(
-            "No ${filter.label.lowercase()} yet",
+            if (filter == CourseFilter.ALL) "No courses yet" else "No ${filter.label.lowercase()} yet",
             style = ScholarType.cardTitle,
             color = palette.onBackground,
             modifier = Modifier.padding(top = ScholarDimens.space3)
@@ -341,6 +343,17 @@ private fun EmptyCourses(filter: CourseFilter) {
             style = ScholarType.bodySmall,
             color = palette.textSecondary
         )
+        Spacer(Modifier.height(ScholarDimens.space5))
+        Button(
+            onClick = onCreateCourse,
+            shape = RoundedCornerShape(50),
+            colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                containerColor = palette.primary,
+                contentColor = palette.onPrimary
+            )
+        ) {
+            Text("Create your first course", style = ScholarType.buttonLabel)
+        }
     }
 }
 

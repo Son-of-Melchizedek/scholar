@@ -7,6 +7,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -41,6 +43,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,6 +63,7 @@ private val THEME_LABELS = mapOf(
 )
 private val DARK_MODES = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileScreen(viewModel: ProfileViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -97,7 +101,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                         .testTag("profile-name"),
                     singleLine = true,
                     textStyle = ScholarType.sectionTitle,
-                    shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+                    shape = RoundedCornerShape(50),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = Color.Transparent,
                         unfocusedBorderColor = Color.Transparent,
@@ -161,7 +165,11 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
             Column(Modifier.padding(ScholarDimens.space4)) {
                 Text("Model provider", style = ScholarType.metadata, color = palette.textSecondary)
                 Spacer(Modifier.height(ScholarDimens.space2))
-                Row(horizontalArrangement = Arrangement.spacedBy(ScholarDimens.space2)) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(ScholarDimens.space2),
+                    verticalArrangement = Arrangement.spacedBy(ScholarDimens.space2)
+                ) {
                     ProviderPresets.all.forEach { preset ->
                         ChoiceChip(
                             label = preset.label,
@@ -315,22 +323,24 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
 @Composable
 private fun SectionTitle(text: String) {
     Text(
-        text,
-        style = ScholarType.sectionTitle,
-        color = ScholarThemeTokens.palette.onBackground,
+        text.uppercase(),
+        style = ScholarType.monoLabel,
+        color = ScholarThemeTokens.palette.primary,
         modifier = Modifier.padding(bottom = ScholarDimens.space2)
     )
 }
 
 @Composable
 private fun StatPill(text: String, color: Color) {
+    val palette = ScholarThemeTokens.palette
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(ScholarDimens.radiusSmall))
-            .background(color.copy(alpha = 0.12f))
+            .clip(RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.14f))
+            .border(1.dp, color.copy(alpha = 0.35f), RoundedCornerShape(50))
             .padding(horizontal = ScholarDimens.space3, vertical = ScholarDimens.space2)
     ) {
-        Text(text, style = ScholarType.caption, color = color, fontWeight = FontWeight.SemiBold)
+        Text(text, style = ScholarType.metadata, color = color, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -339,12 +349,12 @@ private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, mo
     val palette = ScholarThemeTokens.palette
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(ScholarDimens.radiusSmall))
+            .clip(RoundedCornerShape(50))
             .background(if (selected) palette.primary.copy(alpha = 0.16f) else palette.backgroundAlt)
             .border(
                 width = 1.dp,
                 color = if (selected) palette.primary.copy(alpha = 0.5f) else palette.border,
-                shape = RoundedCornerShape(ScholarDimens.radiusSmall)
+                shape = RoundedCornerShape(50)
             )
             .clickable(onClick = onClick)
             .padding(horizontal = ScholarDimens.space3, vertical = ScholarDimens.space2)
@@ -353,7 +363,10 @@ private fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit, mo
             label,
             style = ScholarType.caption,
             color = if (selected) palette.primary else palette.textSecondary,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -380,11 +393,11 @@ private fun LabeledField(
             placeholder = { Text(placeholder, style = ScholarType.bodySmall, color = palette.textSecondary) },
             singleLine = true,
             visualTransformation = if (masked) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
-            shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+            shape = RoundedCornerShape(50),
             textStyle = ScholarType.bodySmall,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = palette.primary,
-                unfocusedBorderColor = palette.border,
+                unfocusedBorderColor = palette.textSecondary.copy(alpha = 0.45f),
                 focusedContainerColor = palette.backgroundAlt,
                 unfocusedContainerColor = palette.backgroundAlt,
                 cursorColor = palette.primary

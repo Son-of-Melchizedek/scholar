@@ -191,15 +191,17 @@ fun ScholarApp(
                 val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory(repository, prefs))
                 HomeScreen(
                     viewModel = vm,
-                    onCreateCourse = { navController.navigate(ScholarRoutes.CREATE) },
-                    onOpenCourse = { id -> navController.navigate(ScholarRoutes.course(id)) }
+                    onCreateCourse = { navController.navigate(ScholarDestination.Create.route) },
+                    onOpenCourse = { id -> navController.navigate("course/$id") },
+                    onBrowseAll = { navController.navigate(ScholarDestination.Courses.route) }
                 )
             }
             composable(ScholarDestination.Courses.route) {
                 val vm: CoursesViewModel = viewModel(factory = CoursesViewModel.factory(repository, prefs))
                 CoursesScreen(
                     viewModel = vm,
-                    onOpenCourse = { id -> navController.navigate(ScholarRoutes.course(id)) }
+                    onOpenCourse = { id -> navController.navigate(ScholarRoutes.course(id)) },
+                    onCreateCourse = { navController.navigate(ScholarDestination.Create.route) }
                 )
             }
             composable(ScholarDestination.Create.route) {

@@ -5,6 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,11 +48,13 @@ import com.scholar.learning.ui.theme.ScholarDimens
 import com.scholar.learning.ui.theme.ScholarThemeTokens
 import com.scholar.learning.ui.theme.ScholarType
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
     onCreateCourse: () -> Unit,
-    onOpenCourse: (Long) -> Unit
+    onOpenCourse: (Long) -> Unit,
+    onBrowseAll: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val palette = ScholarThemeTokens.palette
@@ -107,11 +112,17 @@ fun HomeScreen(
         }
 
         // 9.6 Explore Topics
-        item { SectionHeading("Explore topics", action = "Browse all", onAction = { }) }
+        item { SectionHeading("Explore topics", action = "Browse all", onAction = onBrowseAll) }
         item {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(ScholarDimens.space2)) {
-                items(TOPICS) { topic ->
-                    TopicChip(topic)
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = ScholarDimens.screenPadding),
+                horizontalArrangement = Arrangement.spacedBy(ScholarDimens.space2),
+                verticalArrangement = Arrangement.spacedBy(ScholarDimens.space2)
+            ) {
+                TOPICS.forEachIndexed { i, topic ->
+                    TopicChip(topic, accentIndex = i)
                 }
             }
         }
@@ -236,7 +247,7 @@ private fun CreateCourseHero(onClick: () -> Unit) {
                     Spacer(Modifier.weight(1f))
                     androidx.compose.material3.Button(
                         onClick = onClick,
-                        shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+                        shape = RoundedCornerShape(50),
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                             containerColor = palette.primary
                         ),
@@ -378,19 +389,20 @@ private fun DailyQuestCard(done: Boolean, progress: Int, goal: Int, onGo: () -> 
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = ScholarDimens.space2)
-                        .height(ScholarDimens.progressBarThin)
+                        .height(10.dp)
                         .clip(CircleShape),
                     color = palette.positive,
-                    trackColor = palette.backgroundAlt
+                    trackColor = Color.White.copy(alpha = 0.45f)
                 )
             }
             if (!done) {
                 Spacer(Modifier.width(ScholarDimens.space2))
                 androidx.compose.material3.Button(
                     onClick = onGo,
-                    shape = RoundedCornerShape(ScholarDimens.radiusSmall),
+                    shape = RoundedCornerShape(50),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = palette.positive
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary
                     )
                 ) {
                     Text("Let's go!", style = ScholarType.buttonLabel)
@@ -433,10 +445,10 @@ private fun SectionHeading(title: String, action: String? = null, onAction: () -
 // ─── 9.6 Topic chips ────────────────────────────────────────────────────────
 
 @Composable
-private fun TopicChip(topic: String) {
+private fun TopicChip(topic: String, accentIndex: Int) {
     val palette = ScholarThemeTokens.palette
-    val hash = topic.hashCode()
-    val accent = ACCENTS[Math.floorMod(hash, ACCENTS.size)]
+    // Deterministic accent order (no hash collisions between neighbours).
+    val accent = ACCENTS[accentIndex % ACCENTS.size]
     GlassSurface(
         shape = RoundedCornerShape(100.dp),
         tint = accent.copy(alpha = 0.14f)
@@ -510,12 +522,16 @@ private fun CourseThumb(color: Color, symbol: String) {
 }
 
 private val ACCENTS = listOf(
-    Color(0xFF7657F6), // violet
-    Color(0xFF25B977), // green
-    Color(0xFFF5A623), // gold
+    Color(0xFF7C5CF6), // violet
+    Color(0xFF2E9E63), // green
+    Color(0xFFD99A2B), // amber
     Color(0xFF4C82F7), // blue
     Color(0xFFC65FF2), // magenta
-    Color(0xFFEF5B68)  // coral
+    Color(0xFFE0564E), // coral
+    Color(0xFF2E9B9B), // teal
+    Color(0xFF8A6FD1), // lilac
+    Color(0xFFE08A3C), // bronze
+    Color(0xFFD96A8B)  // rose
 )
 
 private fun accentFor(id: String): Color = when (id) {

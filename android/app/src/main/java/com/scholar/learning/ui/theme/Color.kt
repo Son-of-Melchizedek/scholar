@@ -2,42 +2,43 @@ package com.scholar.learning.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// ─── Scholar Brand Palette (Master Prompt §4) ───────────────────────────────
-val PrimaryViolet = Color(0xFF7657F6)        // light mode primary
-val PrimaryVioletDark = Color(0xFF9B7BFF)    // dark mode primary
-val DeepIndigo = Color(0xFF24204A)
-val SoftLavender = Color(0xFFEEE9FF)
-val AccentMagenta = Color(0xFFC65FF2)
-val PositiveGreen = Color(0xFF25B977)
-val WarmGold = Color(0xFFF5A623)
+// ─── Scholar Brand Palette (warm academic — brass anchor, parchment/ink) ─────
+val PrimaryBrass = Color(0xFFB98A2F)        // light primary (deep brass)
+val PrimaryBrassDark = Color(0xFFC9A24B)    // dark primary (lighter brass)
+val DeepBrass = Color(0xFF4A3A12)           // on-primary-container (dark ink-brass)
+val SoftBrass = Color(0xFFF3E7CD)           // primary container (brass wash)
+val AccentViolet = Color(0xFF7C5CF6)        // learning/SRS/review accent
+val AccentVioletDark = Color(0xFF9B7BFF)
+val PositiveGreen = Color(0xFF2E9E63)
+val WarmGold = Color(0xFFE8A62F)
 val InfoBlue = Color(0xFF4C82F7)
-val ErrorCoral = Color(0xFFEF5B68)
+val ErrorCoral = Color(0xFFE0564E)
 
-// ─── Light Mode ─────────────────────────────────────────────────────────────
-val LightBackground = Color(0xFFFBFAFF)      // warm softly-tinted off-white
-val LightBackgroundAlt = Color(0xFFF8F7FC)
-val LightTextPrimary = Color(0xFF14182E)
-val LightTextSecondary = Color(0xFF71778C)
-val LightBorder = Color(0x147657F6)          // violet-grey ~8% opacity
-val LightGlassFill = Color(0xB8FFFFFF)       // 72% white
-val LightGlassBorder = Color(0x33FFFFFF)     // low-opacity white edge
-val LightGlassHighlight = Color(0x66FFFFFF)  // inner top highlight
-val LightSurfaceSolid = Color(0xFFFFFFFF)
-val LightShadow = Color(0x1A24204A)          // diffuse indigo shadow
+// ─── Light Mode (warm parchment) ─────────────────────────────────────────────
+val LightBackground = Color(0xFFFBF7EE)     // warm parchment
+val LightBackgroundAlt = Color(0xFFF5EFE1)
+val LightTextPrimary = Color(0xFF2B2417)    // warm ink
+val LightTextSecondary = Color(0xFF7A705C)
+val LightBorder = Color(0xFFE5DCC8)         // warm hairline
+val LightGlassFill = Color(0xCCFFFCF4)      // 80% warm white glass
+val LightGlassBorder = Color(0x66FFFFFF)
+val LightGlassHighlight = Color(0x99FFFFFF)
+val LightSurfaceSolid = Color(0xFFFFFDF6)
+val LightShadow = Color(0x2620160B)         // diffuse warm-brown shadow
 
-// ─── Dark Mode ──────────────────────────────────────────────────────────────
-val DarkBackground = Color(0xFF080D1D)       // deep midnight navy
-val DarkBackgroundAlt = Color(0xFF0D1328)
-val DarkTextPrimary = Color(0xFFF7F7FC)
-val DarkTextSecondary = Color(0xFFA6ACC2)
-val DarkBorder = Color(0x339B7BFF)           // violet edge light ~20%
-val DarkGlassFill = Color(0xCC12162D)        // 80% deep navy
-val DarkGlassBorder = Color(0x4D9B7BFF)      // violet edge glow
-val DarkGlassHighlight = Color(0x1FFFFFFF)   // soft inner reflection
-val DarkSurfaceSolid = Color(0xFF12162D)
+// ─── Dark Mode (warm ink) ────────────────────────────────────────────────────
+val DarkBackground = Color(0xFF12100B)      // warm near-black
+val DarkBackgroundAlt = Color(0xFF1A1712)
+val DarkTextPrimary = Color(0xFFEDE6D6)     // parchment
+val DarkTextSecondary = Color(0xFF9A917E)
+val DarkBorder = Color(0xFF322D22)          // warm line
+val DarkGlassFill = Color(0xE61B1813)       // 90% warm ink glass
+val DarkGlassBorder = Color(0x33C9A24B)     // brass-tinted edge
+val DarkGlassHighlight = Color(0x14FFFFFF)  // soft inner reflection
+val DarkSurfaceSolid = Color(0xFF1B1813)
 val DarkShadow = Color(0x66000000)
 
 // ─── Semantic / Status ──────────────────────────────────────────────────────
-val EasyGreen = Color(0xFF25B977)
-val MediumAmber = Color(0xFFF5A623)
-val HardCoral = Color(0xFFEF5B68)
+val EasyGreen = Color(0xFF2E9E63)
+val MediumAmber = Color(0xFFD99A2B)
+val HardCoral = Color(0xFFE0564E)

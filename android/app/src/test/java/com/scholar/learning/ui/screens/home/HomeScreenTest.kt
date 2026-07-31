@@ -47,6 +47,7 @@ class HomeScreenTest {
         prefs = ScholarPrefs(context)
         runBlocking {
             prefs.setOnboardingDone()
+            prefs.setProfileName("Scholar") // shared-DataStore hygiene: ProfileScreenTest writes "Timothy"
             db.courseDao().upsert(
                 CourseEntity(
                     title = "Astrophysics Fundamentals",
