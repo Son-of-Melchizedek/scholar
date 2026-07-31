@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scholar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- TEACH critique: P5 H5 E5 S5 R5 V5 | Scholar v2 | streaming + SRS + export/import + structure rotation -->
+<style>
+:root{
+  --ink:#0e1016;--panel:#161a24;--panel-2:#1c212d;--line:#2a3140;
+  --parch:#e9e3d4;--muted:#8c8775;--muted-2:#5f6473;
+  --brass:#c9a24b;--brass-dim:#8a7335;--oxblood:#bf4035;
+  --detective:#5fa3b0;--green:#7fa86b;--violet:#8b7bbf;
+  --on-primary:#16120a;--rail-bg:rgba(14,16,22,.93);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);color:var(--parch);
+  font-family:'Inter',system-ui,sans-serif;line-height:1.6;font-size:16px;
+  background-image:radial-gradient(circle at 12% -5%,rgba(201,162,75,.06),transparent 40%),radial-gradient(circle at 90% 0%,rgba(95,163,176,.05),transparent 38%);
+  background-attachment:fixed;min-height:100vh;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px 120px}
+
+/* RAIL */
+.rail{position:sticky;top:0;z-index:40;background:var(--rail-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:11px 0}
+.rail-inner{max-width:920px;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:'Fraunces',serif;font-weight:600;font-size:19px;letter-spacing:.5px;color:var(--parch);cursor:pointer;white-space:nowrap}
+.brand span{color:var(--brass)}
+.rail-spacer{flex:1}
+.xpbox{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--brass);white-space:nowrap;display:none}
+.bar{width:130px;height:7px;background:var(--panel-2);border:1px solid var(--line);border-radius:2px;overflow:hidden;display:none}
+.bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--brass-dim),var(--brass));transition:width .5s ease}
+.rank{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;color:var(--parch);border:1px solid var(--line);padding:3px 9px;border-radius:2px;display:none}
+.rank b{color:var(--brass)}
+.show-incourse{display:none}
+body.incourse .show-incourse{display:inline-flex}
+.gear{background:none;border:1px solid var(--line);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;padding:6px 12px;border-radius:2px;cursor:pointer;transition:.15s}
+.gear:hover{color:var(--brass);border-color:var(--brass)}
+
+/* SCREENS */
+.screen{display:none}
+.screen.active{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* HERO */
+header.hero{padding:54px 0 26px;border-bottom:1px solid var(--line)}
+.classbar{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--brass);text-transform:uppercase;border-top:1px solid var(--brass);border-bottom:1px solid var(--brass);padding:6px 0;margin-bottom:26px;display:flex;justify-content:space-between;opacity:.85}
+h1.title{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(40px,8vw,76px);line-height:.95;letter-spacing:-1.5px}
+h1.title .sub{display:block;font-size:clamp(15px,2.4vw,20px);color:var(--brass);font-weight:500;letter-spacing:2px;margin-top:16px;font-style:italic;text-transform:uppercase}
+.deck{color:var(--muted);max-width:660px;margin-top:18px;font-size:15.5px}
+.secthead{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin:42px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px;display:flex;justify-content:space-between;align-items:baseline}
+.secthead .side{color:var(--muted-2);letter-spacing:1px}
+
+/* FORMS */
+.field{margin:20px 0}
+.field>label{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--brass);margin-bottom:9px}
+.field .help{font-size:13px;color:var(--muted);margin-top:7px}
+input.txt,select.txt,textarea.txt{width:100%;background:var(--ink);border:1px solid var(--line);color:var(--parch);padding:13px 15px;font-family:inherit;font-size:15px;border-radius:2px}
+input.txt:focus,select.txt:focus,textarea.txt:focus{outline:none;border-color:var(--brass)}
+textarea.txt{min-height:84px;resize:vertical;line-height:1.55}
+select.txt{cursor:pointer;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) center,calc(100% - 13px) center;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.row{grid-template-columns:1fr}}
+
+/* SEGMENTED */
+.seg{display:flex;border:1px solid var(--line);border-radius:2px;overflow:hidden;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;background:var(--panel);border:none;border-right:1px solid var(--line);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;padding:11px 8px;cursor:pointer;transition:.14s}
+.seg button:last-child{border-right:none}
+.seg button:hover{color:var(--parch)}
+.seg button.on{background:var(--brass);color:#16120a;font-weight:700}
+
+/* SLIDER */
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:3px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--brass);cursor:pointer;border:2px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--brass);cursor:pointer;border:2px solid var(--ink)}
+.rangeval{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--brass);text-align:right;margin-top:6px}
+
+/* BUTTONS */
+.btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;background:var(--brass);color:#16120a;border:none;padding:13px 22px;cursor:pointer;border-radius:2px;font-weight:700;transition:.15s}
+.btn:hover:not(:disabled){filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--muted)}
+.btn.ghost:hover:not(:disabled){color:var(--brass);border-color:var(--brass);filter:none}
+.btn.boss{background:var(--oxblood);color:#f4e9e7}
+.btn.sm{padding:8px 14px;font-size:11px}
+.btn.violet{background:var(--violet);color:#f4f0fc}
+.btn.violet:hover:not(:disabled){filter:brightness(1.1)}
+.btnrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.filebtn{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;background:none;border:1px solid var(--line);color:var(--muted);padding:8px 14px;border-radius:2px;cursor:pointer;transition:.14s;display:inline-block}
+.filebtn:hover{color:var(--brass);border-color:var(--brass)}
+.filebtn input{display:none}
+
+.card{background:var(--panel);border:1px solid var(--line);padding:22px 24px;border-radius:3px;margin:16px 0}
+.card.bl{border-left:3px solid var(--brass)}
+.card.bd{border-left:3px solid var(--detective)}
+.card.bv{border-left:3px solid var(--violet)}
+.card h3{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;color:var(--brass);text-transform:uppercase;margin-bottom:12px}
+.note{font-size:13px;color:var(--muted)}
+.note.warn{color:var(--oxblood)}
+.pill{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border:1px solid var(--line);border-radius:2px;color:var(--muted);margin:3px 6px 3px 0}
+.pill.ok{color:var(--green);border-color:var(--green)}
+.pill.bad{color:var(--oxblood);border-color:var(--oxblood)}
+
+/* REVIEW QUEUE */
+.rq-item{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--violet);padding:14px 18px;margin:8px 0;cursor:pointer;transition:.16s;border-radius:3px}
+.rq-item:hover{border-color:var(--violet);transform:translateX(3px)}
+.rq-item .rqi-course{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.rq-item .rqi-title{font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin:3px 0}
+.rq-item .rqi-due{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;margin-left:auto;white-space:nowrap}
+.rq-item .rqi-due.overdue{color:var(--oxblood)}
+.rq-item .rqi-due.today{color:var(--brass)}
+.rq-item .rqi-due.soon{color:var(--detective)}
+.rev-badge{background:var(--violet);color:#f4f0fc;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;padding:2px 8px;border-radius:2px;font-weight:700}
+
+/* COURSE CARDS */
+.courses{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:620px){.courses{grid-template-columns:1fr}}
+.ccard{background:var(--panel);border:1px solid var(--line);padding:18px;cursor:pointer;transition:.18s;border-radius:3px;position:relative}
+.ccard:hover{border-color:var(--brass);transform:translateY(-2px)}
+.ccard .ct{font-family:'Fraunces',serif;font-size:20px;font-weight:600;line-height:1.12;margin-bottom:8px}
+.ccard .cm{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.ccard .due-dot{position:absolute;top:14px;right:38px;width:8px;height:8px;border-radius:50%;background:var(--violet);display:none}
+.ccard .due-dot.show{display:block}
+.ccard .del{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--muted-2);cursor:pointer;font-size:14px;opacity:0;transition:.15s}
+.ccard:hover .del{opacity:1}
+.ccard .del:hover{color:var(--oxblood)}
+
+/* SYLLABUS */
+.stats-row{display:flex;gap:16px;flex-wrap:wrap;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:3px;margin:14px 0}
+.stat{flex:1;min-width:90px;text-align:center}
+.stat .sv{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:700;color:var(--brass)}
+.stat .sl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:4px}
+.syl-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.lessons{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:620px){.lessons{grid-template-columns:1fr}}
+.lcard{background:var(--panel);border:1px solid var(--line);padding:16px 18px;cursor:pointer;transition:.18s;position:relative;overflow:hidden;border-radius:3px}
+.lcard:hover{border-color:var(--brass);transform:translateY(-2px)}
+.lcard.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
+.lcard.locked:hover{border-color:var(--line);transform:none}
+.lcard .no{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--brass);letter-spacing:1px}
+.lcard .lt{font-family:'Fraunces',serif;font-size:18px;font-weight:600;margin:6px 0 4px;line-height:1.15}
+.lcard .mt{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2)}
+.lcard .done,.lcard .lock,.lcard .rdue{position:absolute;top:12px;right:14px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px}
+.lcard .done{color:var(--green);opacity:0;transition:.2s}
+.lcard.complete .done{opacity:1}
+.lcard.complete{border-left:3px solid var(--green)}
+.lcard .lock{color:var(--muted-2);display:none}
+.lcard.locked .lock{display:inline}
+.lcard.locked .done{display:none}
+.lcard .rdue{color:var(--violet);display:none}
+.lcard.review-due .rdue{display:inline}
+.lcard.review-due .done{display:none}
+.stype-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);margin-top:6px;display:block}
+
+/* LESSON */
+.backbtn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--muted);background:none;border:1px solid var(--line);padding:7px 14px;cursor:pointer;border-radius:2px;transition:.15s}
+.backbtn:hover{color:var(--brass);border-color:var(--brass)}
+.lhead{margin:24px 0 6px}
+.lhead .eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--brass)}
+.lhead h2{font-family:'Fraunces',serif;font-size:clamp(28px,5vw,42px);font-weight:600;line-height:1.04;margin-top:10px;letter-spacing:-.5px}
+.lhead .mentortag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:12px}
+.stype-banner{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--violet);border:1px solid var(--violet);display:inline-block;padding:4px 10px;border-radius:2px;margin-top:10px;opacity:.8}
+
+.diffbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:3px}
+.diffbar .dlbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-right:4px}
+
+.phase{margin:26px 0;background:var(--panel);border:1px solid var(--line);padding:24px 26px;border-radius:3px}
+.phase .ph{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.phase .ph .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.phase .ph .xp{margin-left:auto;color:var(--brass);font-size:11px}
+.ph-retrieve .dot{background:var(--detective)}.ph-retrieve .ph{color:var(--detective)}
+.ph-learn .dot{background:var(--brass)}.ph-learn .ph{color:var(--brass)}
+.ph-forge .dot{background:var(--brass)}.ph-forge .ph{color:var(--brass)}
+.ph-falsify .dot{background:var(--muted)}.ph-falsify .ph{color:var(--muted)}
+.phase p{margin-bottom:13px;font-size:15px}
+.phase strong{color:var(--brass);font-weight:600}
+.phase em{color:var(--detective);font-style:italic}
+.phase ul{margin:6px 0 14px 4px;list-style:none}
+.phase ul li{padding:5px 0 5px 22px;position:relative;font-size:14.5px}
+.phase ul li:before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;background:var(--brass);transform:rotate(45deg)}
+.drill{background:var(--panel-2);border-left:3px solid var(--brass);padding:16px 18px;margin:14px 0;font-size:14.5px}
+.drill .dh{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
+.q .qt{font-size:15px;font-weight:500;margin-bottom:12px}
+.opt{display:block;width:100%;text-align:left;background:var(--panel-2);border:1px solid var(--line);color:var(--parch);padding:12px 15px;margin:7px 0;cursor:pointer;font-size:14px;font-family:inherit;transition:.14s;border-radius:2px}
+.opt:hover{border-color:var(--brass)}
+.opt.correct{border-color:var(--green);background:rgba(127,168,107,.12);color:var(--green)}
+.opt.wrong{border-color:var(--oxblood);background:rgba(191,64,53,.1);color:var(--oxblood)}
+.opt:disabled{cursor:default}
+.feedback{font-size:13.5px;margin-top:10px;padding:11px 14px;display:none;border-radius:2px}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(127,168,107,.1);border:1px solid var(--green)}
+.feedback.no{background:rgba(191,64,53,.08);border:1px solid var(--oxblood)}
+.reveal-btn{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;background:none;border:1px dashed var(--muted-2);color:var(--muted);padding:9px 14px;cursor:pointer;border-radius:2px;transition:.15s}
+.reveal-btn:hover{color:var(--brass);border-color:var(--brass)}
+.reveal-body{display:none;margin-top:12px;padding:16px 18px;background:var(--panel-2);border-left:3px solid var(--detective);font-size:14px}
+.reveal-body.show{display:block}
+.reveal-body b{color:var(--detective)}
+
+/* EVAL UI */
+.resp-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+textarea.resp{width:100%;min-height:120px;background:var(--ink);border:1px solid var(--line);color:var(--parch);padding:14px 16px;font-family:inherit;font-size:14.5px;line-height:1.55;border-radius:2px;resize:vertical}
+textarea.resp:focus{border-color:var(--brass);outline:none}
+.submitrow{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.submit-btn{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;background:var(--brass);color:#16120a;border:none;padding:11px 20px;cursor:pointer;border-radius:2px;font-weight:700;transition:.15s}
+.submit-btn:hover:not(:disabled){filter:brightness(1.1)}
+.submit-btn:disabled{opacity:.45;cursor:default}
+.submit-btn.boss{background:var(--oxblood);color:#f4e9e7}
+.hint{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:var(--muted-2)}
+.spinner{display:none;align-items:center;gap:10px;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--brass);text-transform:uppercase}
+.spinner.show{display:flex}
+.spinner .pulse{width:9px;height:9px;border-radius:50%;background:var(--brass);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+.verdict{display:none;margin-top:16px;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.verdict.show{display:block;animation:fade .35s}
+.verdict .vhead{display:flex;align-items:center;gap:12px;padding:13px 16px;font-family:'JetBrains Mono',monospace;letter-spacing:1px}
+.verdict .vscore{font-size:22px;font-weight:700}
+.verdict .vtag{font-size:11px;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:2px;font-weight:700}
+.verdict.pass .vhead{background:rgba(127,168,107,.12)}.verdict.pass .vscore{color:var(--green)}.verdict.pass .vtag{background:var(--green);color:#10140d}
+.verdict.partial .vhead{background:rgba(201,162,75,.12)}.verdict.partial .vscore{color:var(--brass)}.verdict.partial .vtag{background:var(--brass);color:#16120a}
+.verdict.retry .vhead{background:rgba(191,64,53,.12)}.verdict.retry .vscore{color:var(--oxblood)}.verdict.retry .vtag{background:var(--oxblood);color:#f4e9e7}
+.verdict .vbody{padding:6px 18px 18px}
+.vblock{margin-top:14px}
+.vblock .vh{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px}
+.vblock.s .vh{color:var(--green)}.vblock.g .vh{color:var(--oxblood)}.vblock.x .vh{color:var(--brass)}
+.vblock ul{list-style:none}
+.vblock li{padding:4px 0 4px 18px;position:relative;font-size:14px}
+.vblock li:before{content:"";position:absolute;left:2px;top:11px;width:5px;height:5px;transform:rotate(45deg)}
+.vblock.s li:before{background:var(--green)}.vblock.g li:before{background:var(--oxblood)}
+.vblock.x p{font-size:14px;padding-left:0}
+.gold{margin-top:14px;padding:14px 16px;background:var(--panel-2);border-left:3px solid var(--detective);font-size:13.5px}
+.gold b{color:var(--detective)}
+.corrupt-warn{margin-top:8px;padding:8px 12px;border:1px solid var(--oxblood);color:var(--oxblood);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;display:none}
+.corrupt-warn.show{display:block}
+
+/* BOSS */
+.boss{margin:34px 0 10px;background:linear-gradient(180deg,#1a1216,#15171f);border:1px solid var(--oxblood);border-top:3px solid var(--oxblood);padding:26px 28px;border-radius:3px}
+.boss .bh{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--oxblood);margin-bottom:6px}
+.boss .bname{font-family:'Fraunces',serif;font-size:24px;font-weight:600;margin-bottom:14px}
+.hpwrap{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.hpwrap .lbl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--oxblood);letter-spacing:1px}
+.hpbar{flex:1;height:9px;background:#241418;border:1px solid var(--oxblood);border-radius:2px;overflow:hidden}
+.hpbar>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--oxblood),#e06a5c);transition:width .6s ease}
+.boss .bq{font-size:15px;font-weight:500;margin-bottom:6px}
+
+/* MISSION */
+.mission-phase{margin:30px 0 10px;background:linear-gradient(180deg,#12161a,#15171f);border:1px solid var(--detective);border-top:3px solid var(--detective);padding:24px 26px;border-radius:3px}
+.mission-phase .mh{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--detective);margin-bottom:6px}
+.mission-phase .mname{font-family:'Fraunces',serif;font-size:22px;font-weight:600;margin-bottom:6px}
+.mission-phase .mwhy{font-size:13px;color:var(--muted);margin-bottom:14px;font-style:italic}
+.gate-status{display:none;margin-top:16px;padding:14px 16px;border:1px dashed var(--green);color:var(--green);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;text-transform:uppercase;text-align:center}
+.gate-status.show{display:block;animation:fade .4s}
+
+/* SESSION END CARD */
+.session-card{display:none;margin:28px 0;background:linear-gradient(160deg,#141a20,#12181e);border:1px solid var(--violet);border-top:3px solid var(--violet);padding:28px 30px;border-radius:3px}
+.session-card.show{display:block;animation:fade .5s}
+.session-card .sch{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--violet);margin-bottom:14px}
+.session-card .scrow{display:flex;gap:22px;flex-wrap:wrap;margin-bottom:18px}
+.session-card .scstat .scval{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;color:var(--parch)}
+.session-card .scstat .sclbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:3px}
+.session-card .scrank{font-family:'Fraunces',serif;font-size:20px;font-weight:600;color:var(--brass);margin-bottom:10px}
+.session-card .scnext{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--detective)}
+.session-card .scstate{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted-2);border:1px dashed var(--line);padding:10px 14px;margin-top:14px;white-space:pre-wrap;border-radius:2px}
+
+/* QUOTE */
+.mquote{margin:26px 0;padding:18px 0 18px 24px;border-left:2px solid var(--brass);font-family:'Fraunces',serif;font-style:italic;font-size:18px}
+.mquote .att{display:block;font-family:'JetBrains Mono',monospace;font-style:normal;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:10px}
+
+/* REVIEW MODE */
+.review-mode-banner{padding:16px 20px;background:rgba(139,123,191,.1);border:1px solid var(--violet);border-left:3px solid var(--violet);margin:18px 0;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;color:var(--violet)}
+.review-mode-banner b{color:var(--violet)}
+.review-complete{display:none;margin-top:20px;padding:18px 20px;border:1px dashed var(--violet);color:var(--violet);font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;text-align:center}
+.review-complete.show{display:block}
+
+/* BANNER */
+.ai-banner{margin:20px 0;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--detective);padding:14px 18px;font-size:13px;color:var(--muted)}
+.ai-banner b{color:var(--detective)}
+
+/* COMPLETE STAMP */
+.complete-stamp{display:none;text-align:center;margin:30px 0;padding:22px;border:1px dashed var(--green);color:var(--green);font-family:'JetBrains Mono',monospace;letter-spacing:2px;text-transform:uppercase;font-size:13px}
+.complete-stamp.show{display:block;animation:fade .4s}
+
+/* NAV */
+.lessonnav{display:flex;justify-content:space-between;gap:12px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.lessonnav button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--parch);padding:14px;cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px;transition:.15s;border-radius:2px}
+.lessonnav button:hover:not(:disabled){border-color:var(--brass);color:var(--brass)}
+.lessonnav button:disabled{opacity:.3;cursor:default}
+
+/* LOADING */
+.bigload{display:none;text-align:center;padding:60px 20px}
+.bigload.show{display:block}
+.bigload .ring{width:46px;height:46px;border:3px solid var(--line);border-top-color:var(--brass);border-radius:50%;margin:0 auto 22px;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bigload .msg{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--brass)}
+.bigload .sub{font-size:13px;color:var(--muted);margin-top:10px}
+.stream-preview{margin:24px auto 0;max-width:680px;max-height:220px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.6;color:var(--muted-2);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:14px 16px;text-align:left;white-space:pre-wrap;word-break:break-word;display:none}
+.stream-preview.show{display:block}
+
+/* SETTINGS */
+.settings-body{padding-top:22px}
+.theme-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.theme-swatch{min-height:72px;background:var(--panel-2);border:1px solid var(--line);color:var(--muted);padding:10px 8px;cursor:pointer;border-radius:3px;transition:transform .16s ease,border-color .16s ease,color .16s ease}
+.theme-swatch:hover{border-color:var(--brass);color:var(--parch);transform:translateY(-2px)}
+.theme-swatch.active{border-color:var(--brass);color:var(--brass);background:color-mix(in srgb,var(--brass) 8%,var(--panel))}
+.theme-dots{display:flex;justify-content:center;gap:4px;margin-bottom:8px}
+.theme-dots i{display:block;width:13px;height:13px;border-radius:50%;border:1px solid rgba(255,255,255,.18)}
+.theme-name{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;line-height:1.3;letter-spacing:.7px;text-transform:uppercase;text-align:center}
+.mode-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.mode-toggle{background:var(--panel-2);border:1px solid var(--line);color:var(--muted);padding:10px 14px;min-height:44px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;cursor:pointer;border-radius:3px}
+.mode-toggle.on{background:var(--brass);border-color:var(--brass);color:var(--on-primary,#16120a);font-weight:700}
+
+/* ASK SCHOLAR */
+.chat-shell{max-width:760px;margin:0 auto;padding:24px 0 110px}
+.chat-context{display:none;margin:0 0 14px;padding:13px 15px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--detective);font-size:13px;color:var(--muted);border-radius:3px}
+.chat-context.show{display:block}
+.chat-messages{display:flex;flex-direction:column;gap:14px;min-height:300px;padding:8px 0 20px}
+.chat-empty{padding:46px 18px;text-align:center;color:var(--muted);border:1px dashed var(--line);background:var(--panel);border-radius:3px}
+.chat-empty b{display:block;font-family:'Fraunces',serif;font-size:24px;color:var(--parch);margin-bottom:8px}
+.chat-msg{display:flex}
+.chat-msg-user{justify-content:flex-end}
+.chat-bubble{max-width:min(88%,680px);padding:13px 16px;border-radius:12px;font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.chat-msg-user .chat-bubble{background:var(--brass);color:var(--on-primary,#16120a);border-bottom-right-radius:3px}
+.chat-msg-ai .chat-bubble{background:var(--panel);border:1px solid var(--line);color:var(--parch);border-bottom-left-radius:3px}
+.chat-msg-ai .chat-bubble p{margin:7px 0}
+.chat-msg-ai .chat-bubble h1,.chat-msg-ai .chat-bubble h2,.chat-msg-ai .chat-bubble h3{font-family:'Fraunces',serif;color:var(--brass);line-height:1.15;margin:16px 0 8px}
+.chat-msg-ai .chat-bubble h1{font-size:24px}.chat-msg-ai .chat-bubble h2{font-size:20px}.chat-msg-ai .chat-bubble h3{font-size:17px}
+.chat-msg-ai .chat-bubble ul,.chat-msg-ai .chat-bubble ol{padding-left:22px;margin:9px 0}
+.chat-msg-ai .chat-bubble li{margin:5px 0}
+.chat-msg-ai .chat-bubble code{font-family:'JetBrains Mono',monospace;font-size:12px;background:var(--panel-2);color:var(--brass);padding:2px 5px;border-radius:2px}
+.chat-quote{border-left:3px solid var(--detective);padding:7px 12px;margin:9px 0;color:var(--muted);font-style:italic}
+.chat-hr{border:none;border-top:1px solid var(--line);margin:14px 0}
+.chat-typing{display:flex;gap:5px;align-items:center;min-height:24px}
+.chat-typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typingDot 1.2s ease-in-out infinite}
+.chat-typing span:nth-child(2){animation-delay:.18s}.chat-typing span:nth-child(3){animation-delay:.36s}
+@keyframes typingDot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+.chat-chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chat-chips::-webkit-scrollbar{display:none}
+.chat-chip{flex:0 0 auto;min-height:44px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.7px;text-transform:uppercase;border-radius:22px;cursor:pointer}
+.chat-chip:hover,.chat-chip:active{border-color:var(--brass);color:var(--brass)}
+.chat-composer{position:sticky;bottom:72px;background:color-mix(in srgb,var(--ink) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:12px 0 8px;z-index:20}
+.chat-compose-row{display:flex;gap:9px;align-items:flex-end}
+.chat-input{flex:1;min-height:50px;max-height:140px;resize:none;background:var(--panel);border:1px solid var(--line);color:var(--parch);padding:13px 15px;font:15px/1.5 'Inter',sans-serif;border-radius:10px}
+.chat-input:focus{outline:none;border-color:var(--brass)}
+.chat-send{min-width:78px;min-height:50px;border-radius:10px}
+.chat-stop{display:none;min-width:78px;min-height:50px;background:var(--oxblood);color:#f4e9e7;border:none;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;cursor:pointer}
+body.chat-busy .chat-send{display:none}body.chat-busy .chat-stop{display:block}
+
+/* CONFIRMATION */
+.modal-overlay{position:fixed;inset:0;background:rgba(4,6,10,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:110}
+.modal-overlay.open{display:flex}
+.confirm-card{width:min(430px,100%);background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--oxblood);padding:24px;border-radius:5px}
+.confirm-card h2{font-family:'Fraunces',serif;font-size:25px;margin-bottom:9px}.confirm-card p{color:var(--muted);margin-bottom:20px}
+
+/* MOBILE NAV */
+.bottom-nav{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(920px,100%);height:66px;background:color-mix(in srgb,var(--ink) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:none;grid-template-columns:repeat(4,1fr);z-index:60;padding-bottom:env(safe-area-inset-bottom)}
+.bottom-nav button{background:none;border:none;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;min-height:58px}
+.bottom-nav button.active{color:var(--brass)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(140px);background:var(--brass);color:#16120a;padding:11px 22px;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;border-radius:3px;transition:.4s;z-index:99;font-weight:700;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:var(--oxblood);color:#f4e9e7}
+
+footer{margin-top:60px;padding-top:26px;border-top:1px solid var(--line);font-size:12px;color:var(--muted-2);font-family:'JetBrains Mono',monospace;letter-spacing:1px}
+.kbd{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--panel-2);border:1px solid var(--line);padding:2px 6px;border-radius:2px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+@media(max-width:720px){
+  body{padding-bottom:66px}
+  .bottom-nav{display:grid}
+  .wrap{padding-left:16px;padding-right:16px;padding-bottom:88px}
+  .rail-inner{padding:0 16px;gap:9px}.rail .rank,.rail .bar{display:none!important}
+  .theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chat-shell{padding-top:14px}.chat-bubble{max-width:92%}
+  .chat-composer{bottom:65px}
+}
+@media(max-width:390px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gear{padding:7px 9px;font-size:9px}.chat-send,.chat-stop{min-width:68px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="rail">
+  <div class="rail-inner">
+    <span class="brand" onclick="go('home')">Schol<span>ar</span></span>
+    <span class="rail-spacer"></span>
+    <span class="xpbox show-incourse">XP <b id="xpnum">0</b></span>
+    <span class="bar show-incourse"><i id="xpfill"></i></span>
+    <span class="rank show-incourse">RANK <b id="ranktxt">NOVICE</b></span>
+    <button class="gear" onclick="go('chat')">ASK</button>
+    <button class="gear" onclick="go('settings')">SETTINGS</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- HOME -->
+<div class="screen active" id="screen-home">
+  <header class="hero">
+    <div class="classbar"><span>SCHOLAR // LEARNING ENGINE v3</span><span id="provtag">NO PROVIDER</span></div>
+    <h1 class="title">Scholar<span class="sub">Any skill. Forged into a course.</span></h1>
+    <p class="deck">Scholar turns any skill into a rigorous, graded curriculum. Build courses, stream lessons as they are authored, challenge your understanding in Ask Scholar, and retain what matters through spaced repetition.</p>
+  </header>
+
+  <div id="needsetup" class="card bl" style="display:none">
+    <h3>First, connect a brain</h3>
+    <p class="note">Scholar generates and grades using the model provider you choose. Keys are stored only in this browser on this device. <span class="kbd">Explore a Sample Course</span> works without any key.</p>
+    <div class="btnrow"><button class="btn" onclick="go('settings')">CONNECT A PROVIDER</button><button class="btn ghost" onclick="loadSample()">EXPLORE SAMPLE COURSE</button></div>
+  </div>
+
+  <div id="review-wrap" style="display:none">
+    <div class="secthead"><span>// Review Queue</span><span class="side" id="rq-count"></span></div>
+    <div id="review-list"></div>
+  </div>
+
+  <div class="secthead"><span>// New Course</span></div>
+  <div class="field">
+    <label>What do you want to master?</label>
+    <input class="txt" id="in-topic" placeholder="e.g. Brazilian Jiu-Jitsu, options trading, organic chemistry, cold reading, French A2 to B1">
+  </div>
+  <div class="field">
+    <label>Why are you learning this? Where could you fail? <span style="color:var(--muted-2)">(mission anchor)</span></label>
+    <textarea class="txt" id="in-mission" placeholder="e.g. I want to coach my team and I'll quit when it gets hard. Scholar anchors every stage to this."></textarea>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Difficulty</label>
+      <div class="seg" id="seg-diff">
+        <button data-v="40">Gentle</button>
+        <button data-v="55" class="on">Standard</button>
+        <button data-v="72">Hard</button>
+        <button data-v="88">Brutal</button>
+      </div>
+      <div class="help">Higher difficulty strips scaffolding, demands transfer, grades stricter.</div>
+    </div>
+    <div class="field">
+      <label>Realism</label>
+      <div class="seg" id="seg-real">
+        <button data-v="20">Conceptual</button>
+        <button data-v="55" class="on">Applied</button>
+        <button data-v="90">Operational</button>
+      </div>
+      <div class="help">Operational uses messy real-world scenarios and demands verifiable execution.</div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label>Stages</label>
+      <input type="range" id="in-stages" min="5" max="16" value="10">
+      <div class="rangeval"><span id="stageval">10</span> stages</div>
+    </div>
+    <div class="field">
+      <label>Special instructions <span style="color:var(--muted-2)">(optional)</span></label>
+      <input class="txt" id="in-extra" placeholder="e.g. assume I know calculus / focus on standup / European exam style">
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="gen-btn" onclick="generateCourse()">GENERATE CURRICULUM</button>
+    <label class="filebtn" title="Import a previously exported Scholar course JSON">
+      IMPORT COURSE <input type="file" accept=".json" onchange="importCourse(event)">
+    </label>
+    <button class="btn ghost" onclick="loadSample()">SAMPLE COURSE</button>
+  </div>
+
+  <div id="library-wrap" style="display:none">
+    <div class="secthead"><span>// Your Courses</span><span class="side" id="lib-count"></span></div>
+    <div class="courses" id="library"></div>
+  </div>
+  <footer>SCHOLAR v3 // private mobile build // streaming DeepSeek // built on the TEACH engine</footer>
+</div>
+
+<!-- SETTINGS -->
+<div class="screen" id="screen-settings">
+  <header class="hero" style="padding-bottom:18px">
+    <div class="classbar"><span>SETTINGS // PROVIDER</span><span>LOCAL ONLY</span></div>
+    <h1 class="title" style="font-size:clamp(32px,6vw,52px)">Connect a brain</h1>
+    <p class="deck">DeepSeek V4 Flash is preconfigured for this private build. You can still switch providers, models, or endpoints at any time.</p>
+  </header>
+  <div class="settings-body">
+    <div class="card">
+      <h3>Appearance</h3>
+      <p class="note">Choose a Scholar palette. Every theme supports focused dark and paper-like light modes.</p>
+      <div class="theme-grid" id="theme-picker" aria-label="Scholar themes"></div>
+      <div class="mode-row">
+        <button class="mode-toggle" id="mode-dark" onclick="setColorMode(true)" aria-pressed="true">DARK</button>
+        <button class="mode-toggle" id="mode-light" onclick="setColorMode(false)" aria-pressed="false">LIGHT</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Provider</label>
+      <select class="txt" id="set-provider" onchange="onProviderChange()"></select>
+      <div class="help" id="prov-note"></div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Base URL</label>
+        <input class="txt" id="set-baseurl" placeholder="https://...">
+      </div>
+      <div class="field">
+        <label>Model</label>
+        <input class="txt" id="set-model" placeholder="model id">
+      </div>
+    </div>
+    <div class="field">
+      <label>API Key</label>
+      <input class="txt" id="set-key" type="password" placeholder="sk-... (blank for local Ollama)">
+      <div class="help">The active key stays in session storage. This private APK includes a recoverable default key; sharing the APK requires rotating it.</div>
+    </div>
+    <div class="field">
+      <label>Creativity (temperature)</label>
+      <input type="range" id="set-temp" min="0" max="100" value="55">
+      <div class="rangeval"><span id="tempval">0.55</span></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn" onclick="saveSettings()">SAVE</button>
+      <button class="btn ghost" id="test-btn" onclick="testConnection()">TEST CONNECTION</button>
+      <span id="test-result"></span>
+    </div>
+    <div class="card bd" style="margin-top:24px">
+      <h3>Browser + CORS reality</h3>
+      <p class="note">Scholar calls your selected provider directly. Custom endpoints must accept requests from the app origin. Every preset remains editable so renamed models or endpoints do not brick the app.</p>
+    </div>
+    <div class="card">
+      <h3>A note on OAuth</h3>
+      <p class="note">A downloaded single-file app cannot run a real OAuth flow (no registered redirect URI, no server for a client secret). Scholar uses API-key auth, which is the correct interface for programmatic use. This is an honest choice, not a missing feature.</p>
+    </div>
+  </div>
+  <div class="btnrow" style="margin-top:22px"><button class="backbtn" onclick="go('home')">&larr; BACK</button></div>
+  <footer>Keys are sent only to the provider endpoint you select.</footer>
+</div>
+
+<!-- ASK SCHOLAR -->
+<div class="screen" id="screen-chat">
+  <div class="chat-shell">
+    <header class="hero" style="padding-top:22px">
+      <div class="classbar"><span>ASK SCHOLAR // STREAMING MENTOR</span><button class="gear" onclick="clearChat()">CLEAR</button></div>
+      <h1 class="title" style="font-size:clamp(34px,7vw,58px)">Ask Scholar<span class="sub">Question the lesson. Test the model.</span></h1>
+      <p class="deck">Ask about your active course, request another explanation, generate a drill, or challenge an assumption. Answers stream as they arrive.</p>
+    </header>
+    <div class="chat-context" id="chat-context"></div>
+    <div class="chat-chips" aria-label="Quick questions">
+      <button class="chat-chip" onclick="sendQuick('Explain the current idea in a completely different way.')">Explain differently</button>
+      <button class="chat-chip" onclick="sendQuick('Quiz me on the current stage. Ask one question at a time and wait for my answer.')">Quiz me</button>
+      <button class="chat-chip" onclick="sendQuick('Give me one concrete real-world example of the current concept.')">Real example</button>
+      <button class="chat-chip" onclick="sendQuick('Challenge the weakest assumption in the current lesson.')">Challenge it</button>
+      <button class="chat-chip" onclick="sendQuick('Turn the current concept into a five-minute practice drill.')">Practice drill</button>
+    </div>
+    <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+    <div class="chat-composer">
+      <div class="chat-compose-row">
+        <textarea class="chat-input" id="chat-input" rows="1" aria-label="Ask Scholar" placeholder="Ask about the course, lesson, or skill…" onkeydown="chatKeydown(event)" oninput="resizeChatInput(this)"></textarea>
+        <button class="btn chat-send" id="chat-send" onclick="sendChat()">SEND</button>
+        <button class="chat-stop" id="chat-stop" onclick="stopChat()">STOP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div class="screen" id="screen-loading">
+  <div class="bigload show">
+    <div class="ring"></div>
+    <div class="msg" id="load-msg">Forging your curriculum</div>
+    <div class="sub" id="load-sub">Designing the arc</div>
+    <div class="stream-preview" id="stream-preview"></div>
+  </div>
+</div>
+
+<!-- SYLLABUS -->
+<div class="screen" id="screen-syllabus">
+  <div class="btnrow" style="margin-top:24px"><button class="backbtn" onclick="go('home')">&larr; ALL COURSES</button></div>
+  <header class="hero" style="padding-top:22px">
+    <div class="classbar"><span id="syl-meta">COURSE</span><span id="syl-diff"></span></div>
+    <h1 class="title" id="syl-title" style="font-size:clamp(32px,6vw,58px)">Course</h1>
+    <p class="deck" id="syl-deck"></p>
+  </header>
+  <div class="card bl" id="syl-mission" style="display:none">
+    <h3>Mission Anchor</h3>
+    <p id="syl-mission-text"></p>
+  </div>
+  <div class="stats-row" id="syl-stats"></div>
+  <div class="syl-actions">
+    <button class="btn ghost sm" onclick="retuneCourse('harder')">HARDER</button>
+    <button class="btn ghost sm" onclick="retuneCourse('realistic')">MORE REALISTIC</button>
+    <button class="btn ghost sm" onclick="retuneCourse('easier')">EASIER</button>
+    <span style="flex:1"></span>
+    <button class="btn ghost sm" onclick="downloadCourse()">EXPORT JSON</button>
+    <label class="filebtn">IMPORT COURSE <input type="file" accept=".json" onchange="importCourse(event)"></label>
+  </div>
+  <div class="secthead"><span>// Curriculum</span><span class="side" id="syl-count"></span></div>
+  <div class="lessons" id="syllabus-grid"></div>
+  <div class="secthead" style="margin-top:40px"><span>// Keyboard Nav</span></div>
+  <p class="note"><span class="kbd">j / k</span> next / prev stage in curriculum &nbsp;&nbsp; <span class="kbd">ESC</span> go back &nbsp;&nbsp; <span class="kbd">1-9</span> jump to stage</p>
+  <footer id="syl-foot"></footer>
+</div>
+
+<!-- LESSON (built dynamically) -->
+<div class="screen" id="screen-lesson"></div>
+
+</div>
+
+<nav class="bottom-nav" aria-label="Primary navigation">
+  <button data-nav="home" onclick="go('home')">Home</button>
+  <button data-nav="courses" onclick="openCourses()">Courses</button>
+  <button data-nav="reviews" onclick="openReviews()">Review</button>
+  <button data-nav="chat" onclick="go('chat')">Ask</button>
+</nav>
+
+<div class="modal-overlay" id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="confirm-card">
+    <h2 id="confirm-title">Confirm action</h2>
+    <p id="confirm-message"></p>
+    <div class="btnrow"><button class="btn boss" id="confirm-yes">CONFIRM</button><button class="btn ghost" onclick="closeConfirm()">CANCEL</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   STORAGE
+   ============================================================ */
+const MEM={};
+const store={
+  get(k){ try{const v=localStorage.getItem(k);return v==null?(k in MEM?MEM[k]:null):v;}catch(e){return k in MEM?MEM[k]:null;} },
+  set(k,v){ try{localStorage.setItem(k,v);}catch(e){MEM[k]=v;} },
+  del(k){ try{localStorage.removeItem(k);}catch(e){} delete MEM[k]; }
+};
+function saveJSON(k,o){store.set(k,JSON.stringify(o));}
+function loadJSON(k,d){try{const v=store.get(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+const SESSION_MEM={};
+const sessionStore={
+  get(k){try{const v=sessionStorage.getItem(k);return v==null?(k in SESSION_MEM?SESSION_MEM[k]:null):v;}catch(e){return k in SESSION_MEM?SESSION_MEM[k]:null;}},
+  set(k,v){try{sessionStorage.setItem(k,v);}catch(e){SESSION_MEM[k]=v;}},
+  del(k){try{sessionStorage.removeItem(k);}catch(e){}delete SESSION_MEM[k];}
+};
+
+/* ============================================================
+   THEMES
+   ============================================================ */
+const THEMES={
+  dossier:{name:"Dossier",dark:{ink:"#0e1016",panel:"#161a24",panel2:"#1c212d",line:"#2a3140",parch:"#e9e3d4",muted:"#9b9584",muted2:"#737989",brass:"#c9a24b",brassDim:"#8a7335",oxblood:"#bf4035",detective:"#5fa3b0",green:"#7fa86b",violet:"#8b7bbf",onPrimary:"#16120a",rail:"rgba(14,16,22,.93)"},light:{ink:"#f2ede2",panel:"#fcf8ef",panel2:"#e8e0d0",line:"#c8bda8",parch:"#201c16",muted:"#625a4e",muted2:"#7d7468",brass:"#85631c",brassDim:"#a18238",oxblood:"#a7332d",detective:"#2d7180",green:"#4e773e",violet:"#625394",onPrimary:"#fffaf0",rail:"rgba(242,237,226,.94)"}},
+  oxford:{name:"Oxford",dark:{ink:"#0c1311",panel:"#13201c",panel2:"#1a2a24",line:"#2b4038",parch:"#e8e4d6",muted:"#a0a08f",muted2:"#6f7d75",brass:"#d0aa55",brassDim:"#8f783d",oxblood:"#b84a42",detective:"#6b9f96",green:"#82a56f",violet:"#8a7eb0",onPrimary:"#142017",rail:"rgba(12,19,17,.94)"},light:{ink:"#eef1e8",panel:"#fafbf5",panel2:"#dfe7dc",line:"#b8c5b8",parch:"#17231e",muted:"#506258",muted2:"#718078",brass:"#7b621f",brassDim:"#9a8141",oxblood:"#9f3934",detective:"#3b7168",green:"#4d733d",violet:"#625986",onPrimary:"#f8f6ea",rail:"rgba(238,241,232,.94)"}},
+  sapphire:{name:"Sapphire",dark:{ink:"#090e18",panel:"#111a2a",panel2:"#172338",line:"#293956",parch:"#e5ebf5",muted:"#98a6bb",muted2:"#677993",brass:"#76afe3",brassDim:"#4e789f",oxblood:"#c95866",detective:"#52b7b0",green:"#75a879",violet:"#9a83d7",onPrimary:"#08111f",rail:"rgba(9,14,24,.94)"},light:{ink:"#eaf0f8",panel:"#fbfdff",panel2:"#dce6f2",line:"#b6c8dd",parch:"#101c2e",muted:"#4d607b",muted2:"#70839d",brass:"#2b67a5",brassDim:"#5484b5",oxblood:"#aa394b",detective:"#247b75",green:"#477a4d",violet:"#6752a2",onPrimary:"#f7fbff",rail:"rgba(234,240,248,.95)"}},
+  crimson:{name:"Crimson",dark:{ink:"#140b0d",panel:"#201216",panel2:"#2a181d",line:"#462a31",parch:"#f0e4df",muted:"#b19790",muted2:"#82676a",brass:"#d1a45f",brassDim:"#946e3c",oxblood:"#d7554c",detective:"#72a5a7",green:"#83a96f",violet:"#a27bb4",onPrimary:"#211006",rail:"rgba(20,11,13,.94)"},light:{ink:"#f5ebe9",panel:"#fffafa",panel2:"#eadbd9",line:"#d1b6b1",parch:"#2b1317",muted:"#674b50",muted2:"#88686d",brass:"#8a5e22",brassDim:"#a47b43",oxblood:"#a92d2b",detective:"#3d7375",green:"#4f783f",violet:"#714a83",onPrimary:"#fff9f3",rail:"rgba(245,235,233,.95)"}},
+  olive:{name:"Olive",dark:{ink:"#0d1009",panel:"#161b11",panel2:"#202719",line:"#35412a",parch:"#e9ecdd",muted:"#9ca286",muted2:"#6d7559",brass:"#aebf61",brassDim:"#778642",oxblood:"#bc5944",detective:"#6ba195",green:"#91b468",violet:"#8b83bd",onPrimary:"#121709",rail:"rgba(13,16,9,.94)"},light:{ink:"#eef0e2",panel:"#fbfcf2",panel2:"#dfe5cf",line:"#bcc7a6",parch:"#1b2212",muted:"#52603f",muted2:"#768160",brass:"#637a2c",brassDim:"#879b4a",oxblood:"#9f4032",detective:"#39786a",green:"#557d3d",violet:"#645b96",onPrimary:"#fbfff1",rail:"rgba(238,240,226,.95)"}}
+};
+let PREFS=loadJSON("scholar.prefs",{theme:"dossier",dark:true});
+if(!THEMES[PREFS.theme])PREFS.theme="dossier";
+PREFS.dark=PREFS.dark!==false;
+function applyTheme(){
+  const theme=THEMES[PREFS.theme]||THEMES.dossier;
+  const mode=PREFS.dark?theme.dark:theme.light;
+  const root=document.documentElement.style;
+  Object.entries({"--ink":mode.ink,"--panel":mode.panel,"--panel-2":mode.panel2,"--line":mode.line,"--parch":mode.parch,"--muted":mode.muted,"--muted-2":mode.muted2,"--brass":mode.brass,"--brass-dim":mode.brassDim,"--oxblood":mode.oxblood,"--detective":mode.detective,"--green":mode.green,"--violet":mode.violet,"--on-primary":mode.onPrimary,"--rail-bg":mode.rail}).forEach(([key,value])=>root.setProperty(key,value));
+  document.documentElement.dataset.mode=PREFS.dark?"dark":"light";
+  saveJSON("scholar.prefs",PREFS);
+}
+function setTheme(id){if(!THEMES[id])return;PREFS.theme=id;applyTheme();renderThemePicker();}
+function setColorMode(dark){PREFS.dark=!!dark;applyTheme();renderThemePicker();}
+function renderThemePicker(){
+  const picker=document.getElementById("theme-picker");if(!picker)return;
+  picker.innerHTML=Object.entries(THEMES).map(([id,theme])=>{const palette=theme.dark;return '<button type="button" class="theme-swatch'+(PREFS.theme===id?' active':'')+'" data-theme-id="'+id+'" aria-pressed="'+String(PREFS.theme===id)+'"><span class="theme-dots"><i style="background:'+palette.ink+'"></i><i style="background:'+palette.brass+'"></i><i style="background:'+palette.panel2+'"></i></span><span class="theme-name">'+theme.name+'</span></button>';}).join("");
+  picker.querySelectorAll(".theme-swatch").forEach(button=>button.addEventListener("click",()=>setTheme(button.dataset.themeId)));
+  const dark=document.getElementById("mode-dark"),light=document.getElementById("mode-light");
+  if(dark){dark.classList.toggle("on",PREFS.dark);dark.setAttribute("aria-pressed",String(PREFS.dark));}
+  if(light){light.classList.toggle("on",!PREFS.dark);light.setAttribute("aria-pressed",String(!PREFS.dark));}
+}
+
+/* ============================================================
+   PROVIDERS
+   ============================================================ */
+const PROVIDERS={
+  openrouter:{label:"OpenRouter (recommended)",kind:"openai",baseURL:"https://openrouter.ai/api/v1",model:"openai/gpt-4o-mini",note:"CORS-friendly gateway to hundreds of models. Best choice for a browser app. Key from openrouter.ai."},
+  groq:{label:"Groq (fast, free tier)",kind:"openai",baseURL:"https://api.groq.com/openai/v1",model:"llama-3.3-70b-versatile",note:"Very fast inference, allows browser calls. Key from console.groq.com."},
+  anthropic:{label:"Anthropic (Claude)",kind:"anthropic",baseURL:"https://api.anthropic.com/v1",model:"claude-3-5-sonnet-latest",note:"Uses direct browser access header. Edit model id to any current Claude model."},
+  openai:{label:"OpenAI",kind:"openai",baseURL:"https://api.openai.com/v1",model:"gpt-4o-mini",note:"May block browser origins (CORS). If it fails, route via OpenRouter. Key from platform.openai.com."},
+  deepseek:{label:"DeepSeek (preloaded)",kind:"openai",baseURL:"https://api.deepseek.com/v1",model:"deepseek-v4-flash",note:"Private-build default: DeepSeek V4 Flash with streaming. The endpoint and model remain editable."},
+  opencode:{label:"OpenCode Zen",kind:"openai",baseURL:"https://opencode.ai/zen/v1",model:"",note:"OpenCode Zen gateway. Verify the current base URL and enter a model id."},
+  mimo:{label:"MiMo",kind:"openai",baseURL:"",model:"",note:"Set MiMo's OpenAI-compatible base URL and model from your console."},
+  mistral:{label:"Mistral",kind:"openai",baseURL:"https://api.mistral.ai/v1",model:"mistral-small-latest",note:"OpenAI-compatible. Key from console.mistral.ai."},
+  together:{label:"Together AI",kind:"openai",baseURL:"https://api.together.xyz/v1",model:"meta-llama/Llama-3.3-70B-Instruct-Turbo",note:"OpenAI-compatible. Key from api.together.xyz."},
+  ollama:{label:"Ollama (local, no key)",kind:"openai",baseURL:"http://localhost:11434/v1",model:"llama3.1",note:"Local models on your machine. No key needed. Start Ollama and pull a model first."},
+  custom:{label:"Custom (any OpenAI-compatible)",kind:"openai",baseURL:"",model:"",note:"Point at any endpoint that implements /chat/completions."}
+};
+const DEFAULT_CONFIG={provider:"deepseek",kind:"openai",baseURL:"https://api.deepseek.com/v1",model:"deepseek-v4-flash",key:"***REMOVED-KEY***",temperature:0.35};
+const CONFIG_DEFAULTS_VERSION="deepseek-v4-flash-private-v1";
+function providerOrigin(value){try{return new URL(value).origin;}catch(e){return "";}}
+let savedConfig=loadJSON("scholar.config",null)||{};
+const legacyKey=typeof savedConfig.key==="string"?savedConfig.key:"";
+delete savedConfig.key;
+if(savedConfig.defaultsVersion!==CONFIG_DEFAULTS_VERSION){
+  savedConfig={provider:DEFAULT_CONFIG.provider,kind:DEFAULT_CONFIG.kind,baseURL:DEFAULT_CONFIG.baseURL,model:DEFAULT_CONFIG.model,temperature:DEFAULT_CONFIG.temperature,defaultsVersion:CONFIG_DEFAULTS_VERSION};
+}
+const savedOrigin=providerOrigin(savedConfig.baseURL||DEFAULT_CONFIG.baseURL);
+const sessionOrigin=sessionStore.get("scholar.keyOrigin")||"";
+let activeKey=sessionOrigin===savedOrigin?(sessionStore.get("scholar.apiKey")||""):"";
+if(!activeKey&&legacyKey)activeKey=legacyKey;
+if(!activeKey&&savedOrigin===providerOrigin(DEFAULT_CONFIG.baseURL))activeKey=DEFAULT_CONFIG.key;
+let CONFIG=Object.assign({},DEFAULT_CONFIG,savedConfig,{key:activeKey});
+function persistConfig(){
+  const safe={provider:CONFIG.provider,kind:CONFIG.kind,baseURL:CONFIG.baseURL,model:CONFIG.model,temperature:CONFIG.temperature,defaultsVersion:CONFIG_DEFAULTS_VERSION};
+  saveJSON("scholar.config",safe);
+  sessionStore.set("scholar.apiKey",CONFIG.key||"");
+  sessionStore.set("scholar.keyOrigin",providerOrigin(CONFIG.baseURL));
+}
+persistConfig();
+
+/* ============================================================
+   COURSE STATE
+   ============================================================ */
+let LIB=loadJSON("scholar.library",[]);
+let COURSE=null;
+
+const STRUCTURE_TYPES=["Concept Map","Case Study","Socratic Dialogue","Problem Set","Story Arc","Debate","Simulation","Lab Experiment","Reference Build","Myth Busting","Synthesis Sprint","Boss Gauntlet","Inversion Audit"];
+const STRUCTURE_DESC={
+  "Concept Map":"Map the key concepts and how they connect. Show relationships, dependencies, and hierarchy clearly in the prose.",
+  "Case Study":"Anchor LEARN in a real or composite case that illustrates the concept in full complexity. Let the case reveal the principle.",
+  "Socratic Dialogue":"Use a sequence of questions and partial revelations that lead the learner to discover the principle themselves.",
+  "Problem Set":"Structure LEARN around problems of increasing complexity. Reveal principles through solving them, not before.",
+  "Story Arc":"Narrate a story where a character must apply the concept. Let the drama surface the mechanism.",
+  "Debate":"Present two sides of a real tension in the concept, then resolve it with evidence and judgment.",
+  "Simulation":"Walk through a simulated environment step by step, applying the concept at each decision point.",
+  "Lab Experiment":"Walk through a test or experiment that surfaces the core principle empirically. Show setup, result, and conclusion.",
+  "Reference Build":"Build a dense, high-signal reference: definitions, concrete examples, anti-examples, edge cases, and failure modes.",
+  "Myth Busting":"Lead with the most common misconception, systematically dismantle it, then build the correct understanding on the ruins.",
+  "Synthesis Sprint":"Sprint through integrating this concept with everything prior. Show connections, tensions, and the unified picture.",
+  "Boss Gauntlet":"Lead with the hardest version of the problem. Work back from the failure to the principles that prevent it.",
+  "Inversion Audit":"Explore the concept by auditing what happens when it breaks down, is misapplied, or reversed."
+};
+
+function getStructureType(course,i){
+  if(!course.structureTypes||course.structureTypes.length!==course.syllabus.length){
+    course.structureTypes=course.syllabus.map((_,idx)=>STRUCTURE_TYPES[idx%STRUCTURE_TYPES.length]);
+  }
+  return course.structureTypes[i]||STRUCTURE_TYPES[i%STRUCTURE_TYPES.length];
+}
+
+function newCourseObj(o){
+  return {
+    id:"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    topic:o.topic,mission:o.mission||"",difficulty:o.difficulty,realism:o.realism,
+    stageCount:o.stageCount,extra:o.extra||"",deck:"",
+    syllabus:[],lessons:{},lessonDiff:{},structureTypes:[],
+    progress:{xp:0,missions:[],bosses:{},reviews:{}},
+    created:Date.now()
+  };
+}
+function persistCourse(){
+  if(!COURSE)return;
+  const idx=LIB.findIndex(c=>c.id===COURSE.id);
+  const snapshot=JSON.parse(JSON.stringify(COURSE));
+  if(idx<0)LIB.unshift(snapshot); else LIB[idx]=snapshot;
+  saveJSON("scholar.library",LIB);
+}
+
+/* ============================================================
+   SPACED REPETITION
+   ============================================================ */
+const SRS_DAYS=[1,3,7,14,30];
+function srsNext(reviewObj){
+  const n=(reviewObj&&reviewObj.count)||0;
+  return SRS_DAYS[Math.min(n,SRS_DAYS.length-1)]*86400000;
+}
+function markReviewed(stageIdx){
+  if(!COURSE)return;
+  const r=COURSE.progress.reviews||{};
+  const existing=r[stageIdx]||{count:0};
+  const now=Date.now();
+  r[stageIdx]={count:existing.count+1,lastReview:now,nextDue:now+srsNext({count:existing.count+1})};
+  COURSE.progress.reviews=r;
+  persistCourse();
+}
+function srsStatus(stageIdx,course){
+  const r=(course.progress.reviews||{})[stageIdx];
+  if(!r)return null;
+  const now=Date.now(), diff=r.nextDue-now;
+  if(diff<-86400000) return {label:"OVERDUE",cls:"overdue",days:Math.abs(Math.ceil(diff/86400000))};
+  if(diff<0) return {label:"DUE TODAY",cls:"today",days:0};
+  if(diff<7*86400000) return {label:"IN "+Math.ceil(diff/86400000)+"D",cls:"soon",days:Math.ceil(diff/86400000)};
+  return null;
+}
+function getReviewQueue(limit){
+  const items=[];
+  const now=Date.now();
+  LIB.forEach(c=>{
+    if(!c.progress||!c.syllabus)return;
+    const reviews=c.progress.reviews||{};
+    const missions=c.progress.missions||[];
+    Object.keys(reviews).forEach(idx=>{
+      const r=reviews[idx];
+      if(r.nextDue>now)return;
+      if(!missions.includes(Number(idx)))return;
+      const st=c.syllabus[idx];
+      if(!st)return;
+      const daysPast=Math.ceil((now-r.nextDue)/86400000);
+      items.push({courseId:c.id,courseTopic:c.topic,stageIdx:Number(idx),title:st.title,daysPast});
+    });
+  });
+  items.sort((a,b)=>b.daysPast-a.daysPast);
+  return limit?items.slice(0,limit):items;
+}
+function renderReviewQueue(){
+  const queue=getReviewQueue(6);
+  const wrap=document.getElementById("review-wrap");
+  const list=document.getElementById("review-list");
+  const cnt=document.getElementById("rq-count");
+  if(!queue.length){wrap.style.display="none";return;}
+  wrap.style.display="block";
+  cnt.textContent=queue.length+" due";
+  list.innerHTML=queue.map(item=>{
+    const label=item.daysPast<=0?"DUE TODAY":item.daysPast===1?"1 DAY OVERDUE":item.daysPast+" DAYS OVERDUE";
+    const cls=item.daysPast<=0?"today":"overdue";
+    return `<div class="rq-item" onclick="openReviewMode('${item.courseId}',${item.stageIdx})">
+      <div><div class="rqi-course">${esc(item.courseTopic)}</div><div class="rqi-title">${esc(item.title)}</div></div>
+      <div class="rqi-due ${cls}">${label}</div>
+    </div>`;
+  }).join("");
+}
+
+async function openReviewMode(courseId,stageIdx){
+  const c=LIB.find(x=>x.id===courseId);
+  if(!c)return;
+  COURSE=c;
+  if(!COURSE.lessons)COURSE.lessons={};
+  if(!COURSE.lessonDiff)COURSE.lessonDiff={};
+  const L=COURSE.lessons[stageIdx];
+  if(!L){
+    go("lesson");
+    document.getElementById("screen-lesson").innerHTML=buildReviewShell(stageIdx);
+    return;
+  }
+  go("lesson");
+  buildReviewLesson(stageIdx,L);
+}
+function buildReviewShell(i){
+  const st=COURSE&&COURSE.syllabus[i];
+  return '<div class="btnrow" style="margin-top:24px"><button class="backbtn" onclick="go(\'home\')">&larr; HOME</button></div>'
+    +'<div class="review-mode-banner"><b>REVIEW MODE</b> // Stage '+(st?esc(st.no):"?")+(st?" // "+esc(st.title):"")+'</div>'
+    +'<div class="card" style="margin-top:20px"><p class="note">Lesson not yet generated. Open this stage from the curriculum to generate and review it.</p>'
+    +'<div class="btnrow"><button class="btn ghost" onclick="go(\'home\')">BACK TO HOME</button></div></div>';
+}
+function buildReviewLesson(i,L){
+  const st=COURSE.syllabus[i];
+  const screen=document.getElementById("screen-lesson");
+  screen.innerHTML='<div class="btnrow" style="margin-top:24px"><button class="backbtn" onclick="go(\'home\')">&larr; HOME</button></div>'
+    +'<div class="review-mode-banner"><b>REVIEW MODE</b> // Stage '+esc(st.no)+' // '+esc(st.title)+'<br><span style="color:var(--muted);font-size:11px;margin-top:5px;display:block">Spaced repetition: this stage is due for review. Answer the recall question, then mark it reviewed.</span></div>'
+    +'<div class="phase ph-retrieve"><div class="ph"><span class="dot"></span>RECALL</div>'
+    +'<div class="q"><div class="qt">'+safeHTML(L.retrieve.q)+'</div><div class="qopts">'
+    +L.retrieve.opts.map(o=>'<button class="opt" data-c="'+(o[1]?"true":"false")+'">'+esc(o[0])+'</button>').join("")
+    +'</div><div class="feedback"></div></div></div>'
+    +'<div class="review-complete" id="rev-done-'+i+'">REVIEW LOGGED // NEXT REVIEW IN '+SRS_DAYS[Math.min(((COURSE.progress.reviews&&COURSE.progress.reviews[i]&&COURSE.progress.reviews[i].count)||0)+1,SRS_DAYS.length-1)]+' DAYS</div>'
+    +'<div class="lessonnav"><button onclick="go(\'home\')" style="max-width:200px">HOME</button><button onclick="openSyllabus()" style="max-width:200px">CURRICULUM</button></div>';
+  wireQuiz(screen.querySelector(".ph-retrieve"),L.retrieve,()=>{
+    award(10,"REVIEW");
+    markReviewed(i);
+    const d=document.getElementById("rev-done-"+i);
+    if(d)d.classList.add("show");
+    renderReviewQueue();
+  });
+}
+
+/* ============================================================
+   EXPORT / IMPORT
+   ============================================================ */
+function downloadCourse(){
+  if(!COURSE){toast("No active course to export",true);return;}
+  const data=JSON.stringify(COURSE,null,2);
+  const blob=new Blob([data],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="scholar-"+COURSE.topic.slice(0,40).replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Course exported");
+}
+function importCourse(e){
+  const file=e.target.files&&e.target.files[0];
+  e.target.value="";
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=(ev)=>{
+    try{
+      const c=JSON.parse(ev.target.result);
+      if(!c.topic||!Array.isArray(c.syllabus)||!c.progress) throw new Error("Not a valid Scholar course file");
+      if(!c.id) c.id="c"+Date.now().toString(36);
+      if(!c.lessons) c.lessons={};
+      if(!c.lessonDiff) c.lessonDiff={};
+      if(!c.structureTypes) c.structureTypes=[];
+      if(!c.progress.reviews) c.progress.reviews={};
+      if(!c.progress.bosses||Array.isArray(c.progress.bosses)) c.progress.bosses={};
+      const existing=LIB.findIndex(x=>x.id===c.id);
+      if(existing>=0) LIB[existing]=c; else LIB.unshift(c);
+      saveJSON("scholar.library",LIB);
+      COURSE=c;
+      renderLibrary();
+      toast("Course imported: "+c.topic);
+      openSyllabus();
+    }catch(err){toast("Import failed: "+err.message,true);}
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   DIFFICULTY ENGINE
+   ============================================================ */
+function diffLabel(d){return d<48?"GENTLE":d<64?"STANDARD":d<80?"HARD":"BRUTAL";}
+function realLabel(r){return r<38?"CONCEPTUAL":r<72?"APPLIED":"OPERATIONAL";}
+function passBar(d){return d<48?60:d<64?70:d<80?75:80;}
+function difficultyClause(d,r){
+  let t="";
+  if(d<48) t="Calibrate to approachable. Provide scaffolding, worked examples, and smaller steps.";
+  else if(d<64) t="Calibrate to solid intermediate. Moderate scaffolding. Expect genuine application, not just recall.";
+  else if(d<80) t="Calibrate to advanced. Strip most scaffolding. Demand transfer, synthesis, and reasoning under ambiguity.";
+  else t="Calibrate to brutal expert. No scaffolding. Demand deep synthesis, transfer to novel situations, and handling of adversarial information.";
+  if(r<38) t+=" Use conceptual, illustrative examples.";
+  else if(r<72) t+=" Use concrete applied examples from real practice.";
+  else t+=" Use messy, real-world operational scenarios with incomplete or conflicting information. Missions require real-world execution with verifiable logged evidence, not hypotheticals.";
+  t+=" Grade open responses: PASS at "+passBar(d)+" or above.";
+  return t;
+}
+
+/* ============================================================
+   LLM LAYER
+   ============================================================ */
+function timedSignal(externalSignal,timeoutMs){
+  const controller=new AbortController();
+  let timedOut=false;
+  const forward=()=>controller.abort(externalSignal&&externalSignal.reason?externalSignal.reason:undefined);
+  if(externalSignal){if(externalSignal.aborted)forward();else externalSignal.addEventListener("abort",forward,{once:true});}
+  const timer=setTimeout(()=>{timedOut=true;controller.abort();},timeoutMs);
+  return {signal:controller.signal,cleanup(){clearTimeout(timer);if(externalSignal)externalSignal.removeEventListener("abort",forward);},didTimeout(){return timedOut;}};
+}
+function providerHeaders(){
+  if(CONFIG.kind==="anthropic")return {"Content-Type":"application/json","x-api-key":CONFIG.key||"","anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"};
+  const headers={"Content-Type":"application/json"};
+  if(CONFIG.key)headers.Authorization="Bearer "+CONFIG.key;
+  if(CONFIG.provider==="openrouter"){headers["HTTP-Referer"]=(location.origin&&location.origin!=="null")?location.origin:"https://scholar.local";headers["X-Title"]="Scholar";}
+  return headers;
+}
+function cleanReasoning(value){
+  return String(value||"").replace(/<think>[\s\S]*?<\/think>/gi,"").replace(/<think>|<\/think>/gi,"").trim();
+}
+async function responseError(res){
+  let detail="";try{detail=(await res.text()).slice(0,240);}catch(e){}
+  const err=new Error("HTTP "+res.status+(detail?": "+detail:""));err.status=res.status;return err;
+}
+async function llmChat(messages,opts){
+  opts=opts||{};
+  if(!CONFIG||!CONFIG.baseURL||!CONFIG.model)throw new Error("Provider configuration is incomplete");
+  const temp=opts.temperature!=null?opts.temperature:(CONFIG.temperature!=null?CONFIG.temperature:0.55);
+  const maxTokens=opts.maxTokens||1400;
+  const base=CONFIG.baseURL.replace(/\/+$/,"");
+  const timer=timedSignal(opts.signal,opts.timeoutMs||90000);
+  try{
+    let url,body;
+    if(CONFIG.kind==="anthropic"){
+      const sys=messages.find(m=>m.role==="system");
+      body={model:CONFIG.model,max_tokens:maxTokens,messages:messages.filter(m=>m.role!=="system"),temperature:temp};
+      if(sys)body.system=sys.content;
+      url=base+"/messages";
+    }else{
+      body={model:CONFIG.model,messages,max_tokens:maxTokens,temperature:temp};
+      url=base+"/chat/completions";
+    }
+    const res=await fetch(url,{method:"POST",headers:providerHeaders(),body:JSON.stringify(body),signal:timer.signal});
+    if(!res.ok)throw await responseError(res);
+    const data=await res.json();
+    if(CONFIG.kind==="anthropic")return (data.content||[]).filter(block=>block&&block.type==="text").map(block=>block.text||"").join("\n");
+    const message=data&&data.choices&&data.choices[0]&&data.choices[0].message;
+    const content=message&&message.content;
+    const reasoning=message&&message.reasoning_content;
+    const result=String(content||cleanReasoning(reasoning)||"").trim();
+    if(!result)throw new Error("Provider returned an empty response");
+    return result;
+  }catch(err){
+    if(timer.didTimeout())throw new Error("Request timed out. Tap retry.");
+    throw err;
+  }finally{timer.cleanup();}
+}
+
+async function streamChat(messages,onChunk,opts){
+  opts=opts||{};
+  if(!CONFIG||!CONFIG.baseURL||!CONFIG.model)throw new Error("Provider configuration is incomplete");
+  const emit=typeof onChunk==="function"?onChunk:()=>{};
+  const temp=opts.temperature!=null?opts.temperature:(CONFIG.temperature!=null?CONFIG.temperature:0.55);
+  const maxTokens=opts.maxTokens||2000;
+  const base=CONFIG.baseURL.replace(/\/+$/,"");
+  const timer=timedSignal(opts.signal,opts.timeoutMs||120000);
+  let content="",reasoning="";
+  function consume(payload){
+    if(CONFIG.kind==="anthropic"){
+      const piece=payload&&payload.delta&&payload.delta.text||"";
+      if(piece){content+=piece;emit(piece);}
+      return;
+    }
+    const delta=payload&&payload.choices&&payload.choices[0]&&payload.choices[0].delta||{};
+    const piece=delta.content||"";
+    const thought=delta.reasoning_content||"";
+    if(thought)reasoning+=thought;
+    if(piece){content+=piece;emit(piece);}
+  }
+  function consumeLine(line){
+    const match=String(line||"").replace(/\r$/,"").match(/^data:\s?(.*)$/);
+    if(!match)return false;
+    const value=match[1].trim();
+    if(value==="[DONE]")return true;
+    if(!value)return false;
+    try{consume(JSON.parse(value));}catch(e){/* incomplete or provider metadata line */}
+    return false;
+  }
+  try{
+    let url,body;
+    if(CONFIG.kind==="anthropic"){
+      const sys=messages.find(m=>m.role==="system");
+      body={model:CONFIG.model,max_tokens:maxTokens,messages:messages.filter(m=>m.role!=="system"),temperature:temp,stream:true};
+      if(sys)body.system=sys.content;
+      url=base+"/messages";
+    }else{
+      body={model:CONFIG.model,messages,max_tokens:maxTokens,temperature:temp,stream:true};
+      url=base+"/chat/completions";
+    }
+    const res=await fetch(url,{method:"POST",headers:providerHeaders(),body:JSON.stringify(body),signal:timer.signal});
+    if(!res.ok)throw await responseError(res);
+    const contentType=(res.headers.get("content-type")||"").toLowerCase();
+    if(contentType.includes("application/json")){
+      const data=await res.json();
+      if(CONFIG.kind==="anthropic")content=(data.content||[]).filter(block=>block&&block.type==="text").map(block=>block.text||"").join("\n");
+      else{
+        const message=data&&data.choices&&data.choices[0]&&data.choices[0].message||{};
+        content=String(message.content||"");reasoning=String(message.reasoning_content||"");
+      }
+      if(content)emit(content);
+    }else{
+      if(!res.body||!res.body.getReader)throw new Error("Streaming is not supported by this WebView/provider");
+      const reader=res.body.getReader(),decoder=new TextDecoder();
+      let buffer="",finished=false;
+      while(!finished){
+        const part=await reader.read();
+        if(part.done){buffer+=decoder.decode();break;}
+        buffer+=decoder.decode(part.value,{stream:true});
+        const lines=buffer.split("\n");buffer=lines.pop()||"";
+        for(const line of lines){if(consumeLine(line)){finished=true;break;}}
+      }
+      if(buffer&&!finished)consumeLine(buffer);
+    }
+    if(!content&&reasoning){content=cleanReasoning(reasoning);if(content)emit(content);}
+    if(!content)throw new Error("Provider returned an empty stream");
+    return content;
+  }catch(err){
+    if(timer.didTimeout())throw new Error("Generation timed out. Tap retry.");
+    throw err;
+  }finally{timer.cleanup();}
+}
+
+function extractJSON(text){
+  let t=String(text||"").replace(/```json/gi,"").replace(/```/g,"").trim();
+  try{return JSON.parse(t);}catch(e){}
+  const oi=t.indexOf("{"),oj=t.lastIndexOf("}");
+  const ai=t.indexOf("["),aj=t.lastIndexOf("]");
+  let cand=null;
+  if(ai>=0&&(oi<0||ai<oi)&&aj>ai) cand=t.slice(ai,aj+1);
+  else if(oi>=0&&oj>oi) cand=t.slice(oi,oj+1);
+  if(cand)return JSON.parse(cand);
+  throw new Error("Could not parse JSON from model output");
+}
+async function askJSON(messages,opts){
+  let raw=await llmChat(messages,opts);
+  try{return extractJSON(raw);}
+  catch(e){
+    const fix=messages.concat([{role:"assistant",content:String(raw).slice(0,1500)},{role:"user",content:"That was not valid JSON. Return ONLY the JSON object, no prose, no code fences."}]);
+    raw=await llmChat(fix,opts);
+    return extractJSON(raw);
+  }
+}
+async function parseOrRetry(text,opts){
+  try{return extractJSON(text);}
+  catch(e){
+    const fix=[{role:"user",content:"Fix this malformed JSON and return ONLY valid JSON, no prose, no fences:\n"+text.slice(0,2000)}];
+    const raw=await llmChat(fix,opts||{maxTokens:800,temperature:0.1});
+    return extractJSON(raw);
+  }
+}
+function safeHTML(s){
+  try{
+    const t=document.createElement("template");
+    t.innerHTML=String(s==null?"":s);
+    t.content.querySelectorAll("script,style,iframe,object,embed,link,meta,img,svg,form,input,button,audio,video,base,template").forEach(n=>n.remove());
+    t.content.querySelectorAll("*").forEach(el=>{
+      Array.prototype.slice.call(el.attributes).forEach(a=>{
+        const n=a.name.toLowerCase();
+        if(n.indexOf("on")===0||((n==="href"||n==="src"||n==="style"||n==="xlink:href")&&/javascript:|data:text\/html/i.test(a.value)))
+          el.removeAttribute(a.name);
+      });
+    });
+    return t.innerHTML;
+  }catch(e){return esc(s);}
+}
+
+/* ============================================================
+   GENERATION
+   ============================================================ */
+async function genSyllabus(course){
+  const clause=difficultyClause(course.difficulty,course.realism);
+  const sys="You are SCHOLAR, an elite curriculum architect. You design rigorous, motivating courses that move learners from where they are to genuine capability. Return only valid JSON.";
+  const user="Design the SYLLABUS for a course.\n\nTOPIC: "+course.topic+"\n"
+    +(course.mission?"LEARNER MISSION: "+course.mission+"\n":"")
+    +(course.extra?"SPECIAL INSTRUCTIONS: "+course.extra+"\n":"")
+    +"NUMBER OF STAGES: "+course.stageCount+"\n"
+    +"DIFFICULTY/REALISM: "+clause+"\n\n"
+    +"Design a mastery arc of exactly "+course.stageCount+" stages. Early stages build foundations, middle stages develop and complicate, final stages synthesize into integrated capability.\n"
+    +"Return ONLY this JSON, no markdown:\n"
+    +'{"deck":"<2-3 sentence vivid overview>","stages":[{"no":"01","title":"<stage title>","mentor":"<short mentor or facet label>","mtag":"<1-2 word theme uppercase>","objective":"<one sentence what the learner can DO>"}]}\n'
+    +"Zero-pad stage numbers (01, 02...). Use commas and periods, not long dashes.";
+  const data=await askJSON([{role:"system",content:sys},{role:"user",content:user}],{maxTokens:1800,temperature:0.6});
+  if(!data||!Array.isArray(data.stages)||!data.stages.length) throw new Error("Syllabus malformed. Try again or lower stage count.");
+  course.deck=data.deck||"";
+  course.syllabus=data.stages.map((s,i)=>({
+    no:s.no||String(i+1).padStart(2,"0"),
+    title:s.title||("Stage "+(i+1)),
+    mentor:s.mentor||"Scholar",
+    mtag:(s.mtag||"CORE").toUpperCase(),
+    objective:s.objective||""
+  }));
+  course.structureTypes=course.syllabus.map((_,idx)=>STRUCTURE_TYPES[idx%STRUCTURE_TYPES.length]);
+  return course;
+}
+
+function buildLessonMessages(course,i,diffOverride){
+  const st=course.syllabus[i];
+  const prev=i>0?course.syllabus[i-1]:null;
+  const d=diffOverride&&diffOverride.difficulty!=null?diffOverride.difficulty:course.difficulty;
+  const r=diffOverride&&diffOverride.realism!=null?diffOverride.realism:course.realism;
+  const clause=difficultyClause(d,r);
+  const stype=getStructureType(course,i);
+  const sdesc=STRUCTURE_DESC[stype]||stype;
+  const sys="You are SCHOLAR, an elite lesson author. Every lesson must follow RETRIEVE, LEARN, FORGE, FALSIFY, BOSS, MISSION. Teaching is grounded and accurate. Reading does not advance; doing does. Return only valid JSON.";
+  const user="Write STAGE "+st.no+" of the course \""+course.topic+"\".\n\n"
+    +"STAGE TITLE: "+st.title+"\nSTAGE OBJECTIVE: "+st.objective+"\nMENTOR: "+st.mentor+"\n"
+    +(prev?"PREVIOUS STAGE (for RETRIEVE recall): "+prev.title+"\n":"This is the first stage. RETRIEVE should recall relevant prior knowledge.\n")
+    +(course.mission?"MISSION ANCHOR (reference this explicitly in the lesson): "+course.mission+"\n":"")
+    +"DIFFICULTY/REALISM: "+clause+"\n"
+    +"LESSON STRUCTURE TYPE: "+stype+" -- "+sdesc+"\n\n"
+    +"LEARN must be dense, accurate, instructive HTML using only <p>, <strong>, <em>, <ul>, <li>. Use the "+stype+" structure to organize it. Write several substantial paragraphs and at least one concrete list. Include real techniques, real mechanisms, real examples.\n"
+    +"FORGE.intro is the exercise prompt. FORGE.reveal is the gold-standard criteria used to grade the learner.\n"
+    +"BOSS.task is an open synthesis challenge. BOSS.gold is the model answer criteria.\n"
+    +"FIELD MISSION must require real-world action with specific logged evidence.\n"
+    +"RETRIEVE: one multiple-choice question with exactly 3 options; mark correct one true.\n\n"
+    +"Return ONLY this JSON, no markdown:\n"
+    +'{"retrieve":{"q":"<question>","opts":[["<option>",true],["<option>",false],["<option>",false]],"ok":"<correct feedback>","no":"<wrong feedback>","xp":30},'
+    +'"learn":"<HTML>",'
+    +'"forge":{"intro":"<exercise prompt>","reveal":"<gold criteria>","xp":45},'
+    +'"falsify":{"text":"<devil\'s advocate challenge>","reveal":"<steelman resolution>"},'
+    +'"boss":{"name":"<evocative boss name>","task":"<synthesis challenge>","gold":"<model answer criteria>","dmg":70},'
+    +'"mission":{"name":"<short mission name>","why":"<one line on why this builds the skill>","task":"<real-world task with specific elements to log>"},'
+    +'"quote":["<sharp mentor aphorism>","Mentor // '+st.mentor.replace(/"/g,"")+'"]}';
+  return [{role:"system",content:sys},{role:"user",content:user}];
+}
+
+async function genLesson(course,i,diffOverride,previewEl){
+  const messages=buildLessonMessages(course,i,diffOverride);
+  let fullText="";
+  let streamed=false;
+  if(previewEl){
+    previewEl.classList.add("show");
+    try{
+      await streamChat(messages,(chunk)=>{
+        fullText+=chunk;
+        streamed=true;
+        // scroll the preview to show latest output
+        previewEl.textContent=fullText.length>500?"..."+fullText.slice(-440):fullText;
+        previewEl.scrollTop=previewEl.scrollHeight;
+      },{maxTokens:3200,temperature:0.55});
+    }catch(streamErr){
+      // streaming failed (CORS, provider, etc.), fall back to non-streaming
+      previewEl.textContent="(streaming unavailable, using standard mode)";
+      fullText="";
+    }
+    previewEl.classList.remove("show");
+  }
+  if(!streamed||!fullText){
+    fullText=await llmChat(messages,{maxTokens:3200,temperature:0.55});
+  }
+  const L=await parseOrRetry(fullText,{maxTokens:800,temperature:0.1});
+  if(!L.retrieve||!L.learn||!L.forge||!L.boss||!L.mission) throw new Error("Lesson came back malformed. Retry.");
+  if(!Array.isArray(L.retrieve.opts)||L.retrieve.opts.length<2) L.retrieve.opts=[["Proceed",true],["Skip",false]];
+  L.retrieve.xp=L.retrieve.xp||30;L.forge.xp=L.forge.xp||45;L.boss.dmg=L.boss.dmg||70;
+  if(!L.quote)L.quote=["",""];
+  if(!L.falsify)L.falsify={text:"",reveal:""};
+  L.structureType=getStructureType(course,i);
+  return L;
+}
+
+/* ============================================================
+   XP / RANKS
+   ============================================================ */
+const RANK_NAMES=["NOVICE","APPRENTICE","PRACTITIONER","ADEPT","EXPERT","MASTER","SAGE"];
+function courseMaxXP(){return COURSE?COURSE.syllabus.length*250:2500;}
+function rankFor(xp){const f=Math.min(1,xp/Math.max(1,courseMaxXP()));return RANK_NAMES[Math.min(RANK_NAMES.length-1,Math.floor(f*RANK_NAMES.length))];}
+let toastTimer;
+function award(n,label){
+  if(!COURSE)return;
+  COURSE.progress.xp+=n;refreshRail();persistCourse();
+  toast("+"+n+" XP"+(label?"  "+label:""));
+}
+function refreshRail(){
+  const xp=COURSE?COURSE.progress.xp:0;
+  const el=document.getElementById("xpnum");if(el)el.textContent=xp;
+  const f=document.getElementById("xpfill");if(f)f.style.width=Math.min(100,xp/Math.max(1,courseMaxXP())*100)+"%";
+  const r=document.getElementById("ranktxt");if(r)r.textContent=rankFor(xp);
+}
+function toast(t,err){
+  const el=document.getElementById("toast");
+  el.textContent=t;el.className="toast show"+(err?" err":"");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),err?3500:2000);
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));}
+
+/* ============================================================
+   EVALUATION
+   ============================================================ */
+function buildEvalPrompt(p){
+  const clause=difficultyClause(COURSE.difficulty,COURSE.realism);
+  const missionRule=p.type==="MISSION"?"This is a FIELD MISSION. Mark RETRY (below 50) if it is hypothetical, planned-only, vague, or generic. Require actual logged execution.":"";
+  return "You are THE EVALUATOR for a Scholar course on \""+COURSE.topic+"\". Grade demanding but fair. Reward correct application, concrete detail, genuine transfer. Penalize vagueness and missing the core mechanic. "+clause+" "+missionRule+"\n\n"
+    +"STAGE: "+p.stage+" ("+p.skill+")\nTASK TYPE: "+p.type+"\nTASK:\n"+p.task+"\nGOLD CRITERIA:\n"+p.gold+"\nLEARNER RESPONSE:\n\"\"\"\n"+p.answer+"\n\"\"\"\n\n"
+    +"Return ONLY valid JSON: {\"score\":<int 0-100>,\"verdict\":\"PASS\"|\"PARTIAL\"|\"RETRY\",\"strengths\":[<1-3 short strings>],\"gaps\":[<1-3 short strings>],\"sharper\":\"<one sentence highest-leverage improvement>\"}";
+}
+async function evaluate(p){
+  const raw=await llmChat([{role:"user",content:buildEvalPrompt(p)}],{maxTokens:700,temperature:0.2});
+  const r=extractJSON(raw);
+  r.score=Math.max(0,Math.min(100,Math.round(Number(r.score)||0)));
+  const bar=passBar(COURSE.difficulty);
+  if(!["PASS","PARTIAL","RETRY"].includes(r.verdict))r.verdict=r.score>=bar?"PASS":r.score>=(bar-20)?"PARTIAL":"RETRY";
+  if(!Array.isArray(r.strengths))r.strengths=[];
+  if(!Array.isArray(r.gaps))r.gaps=[];
+  return r;
+}
+function renderVerdict(el,res){
+  const v=res.verdict==="PASS"?"pass":res.verdict==="PARTIAL"?"partial":"retry";
+  const S=(res.strengths||[]).map(s=>"<li>"+esc(s)+"</li>").join("")||"<li>None noted.</li>";
+  const G=(res.gaps||[]).map(s=>"<li>"+esc(s)+"</li>").join("")||"<li>None noted.</li>";
+  el.className="verdict show "+v;
+  el.innerHTML='<div class="vhead"><span class="vscore">'+res.score+'</span><span class="vtag">'+esc(res.verdict)+'</span></div>'
+    +'<div class="vbody"><div class="vblock s"><div class="vh">What Worked</div><ul>'+S+'</ul></div>'
+    +'<div class="vblock g"><div class="vh">Gaps</div><ul>'+G+'</ul></div>'
+    +'<div class="vblock x"><div class="vh">Sharper</div><p>'+esc(res.sharper||"")+'</p></div></div>';
+}
+function setupEval(o){
+  const root=o.root;if(!root)return;
+  const ta=root.querySelector("textarea.resp");
+  const btn=root.querySelector(".submit-btn");
+  const spin=root.querySelector(".spinner");
+  const verdict=root.querySelector(".verdict");
+  const cwarn=root.querySelector(".corrupt-warn");
+  let awarded=false,submitStart=0;
+  btn.addEventListener("click",async()=>{
+    const ans=(ta.value||"").trim();
+    if(ans.length<15){toast("Write a real response first");ta.focus();return;}
+    if(!CONFIG){toast("Connect a provider in Settings to be graded",true);return;}
+    // Corruption: too fast
+    const elapsed=submitStart?Date.now()-submitStart:999999;
+    if(elapsed<8000&&cwarn){cwarn.classList.add("show");}
+    submitStart=Date.now();
+    btn.disabled=true;spin.classList.add("show");verdict.classList.remove("show");
+    try{
+      const res=await evaluate({stage:o.stage,skill:o.skill,type:o.type,task:o.task,gold:o.gold,answer:ans});
+      spin.classList.remove("show");btn.disabled=false;btn.textContent="RE-SUBMIT";
+      renderVerdict(verdict,res);
+      if(!awarded){award(Math.max(5,Math.round(res.score/100*o.maxXP)),o.type);awarded=true;}
+      o.onScore(res.score);
+    }catch(err){
+      spin.classList.remove("show");btn.disabled=false;
+      toast("Grading error: "+err.message,true);
+    }
+  });
+  if(ta) ta.addEventListener("focus",()=>{if(!submitStart)submitStart=Date.now();});
+}
+
+/* ============================================================
+   SESSION END CARD (TEACH Gate 4)
+   ============================================================ */
+function showSessionEnd(i){
+  const el=document.getElementById("session-card-"+i);
+  if(!el||el.classList.contains("show"))return;
+  const xp=COURSE.progress.xp;
+  const rank=rankFor(xp);
+  const r=COURSE.progress.reviews&&COURSE.progress.reviews[i];
+  const nextDue=SRS_DAYS[0];
+  const cleared=(COURSE.progress.missions||[]).length;
+  const total=COURSE.syllabus.length;
+  const state="SCHOLAR STATE | Course: "+COURSE.topic+" | XP: "+xp+" | Rank: "+rank+" | Stages cleared: "+cleared+"/"+total+" | Next review: in "+nextDue+" day"+(nextDue===1?"":"s");
+  el.querySelector(".scrank").textContent=rank;
+  el.querySelector(".scnext").textContent="Review Stage "+COURSE.syllabus[i].no+" in "+nextDue+" day"+(nextDue===1?"":"s");
+  el.querySelector(".scstate").textContent=state;
+  el.querySelector("[data-xpval]").textContent=xp;
+  el.querySelector("[data-cleared]").textContent=cleared+"/"+total;
+  el.classList.add("show");
+}
+
+/* ============================================================
+   LESSON RUNTIME
+   ============================================================ */
+function isUnlocked(i){return i===0||((COURSE.progress.missions||[]).includes(i-1));}
+function optBtns(q){return q.opts.map(o=>'<button class="opt" data-c="'+(o[1]?"true":"false")+'">'+esc(o[0])+'</button>').join("");}
+
+function wireQuiz(scope,data,onCorrect){
+  const opts=scope.querySelectorAll(".opt");
+  const fb=scope.querySelector(".feedback");
+  opts.forEach(o=>{
+    o.addEventListener("click",()=>{
+      if(scope.dataset.answered)return;
+      const correct=o.dataset.c==="true";
+      opts.forEach(b=>{if(b.dataset.c==="true")b.classList.add("correct");});
+      if(!correct)o.classList.add("wrong");
+      opts.forEach(b=>b.disabled=true);
+      scope.dataset.answered="1";
+      fb.classList.add("show",correct?"ok":"no");
+      fb.textContent=correct?(data.ok||"Correct."):(data.no||"Not quite.");
+      if(correct)onCorrect();
+    });
+  });
+}
+
+function buildLessonHTML(i,L){
+  const st=COURSE.syllabus[i];
+  const last=(i===COURSE.syllabus.length-1);
+  const nextNo=last?null:COURSE.syllabus[i+1].no;
+  const nextDisabled=(last||!isUnlocked(i+1))?"disabled":"";
+  const gateLabel=last?"COURSE COMPLETE // "+rankFor(courseMaxXP()):("GATE OPEN // STAGE "+nextNo+" UNLOCKED");
+  const missionHead=last?"FINAL FIELD MISSION":("FIELD MISSION // GATE TO STAGE "+nextNo);
+  const gateHint=last?"60+ completes the course":("60+ unlocks Stage "+nextNo);
+  const stype=L.structureType||getStructureType(COURSE,i);
+  const bossHP=(COURSE.progress.bosses&&COURSE.progress.bosses[i]!=null)?COURSE.progress.bosses[i]:100;
+  const q=L.quote&&L.quote[0]?('<div class="mquote">'+esc(L.quote[0])+'<span class="att">'+esc(L.quote[1]||"")+'</span></div>'):"";
+  return ''
+  +'<div class="btnrow" style="margin-top:24px"><button class="backbtn" onclick="openSyllabus()">&larr; CURRICULUM</button></div>'
+  +'<div class="lhead"><div class="eyebrow">STAGE '+esc(st.no)+' // '+esc(st.mtag)+'</div><h2>'+esc(st.title)+'</h2><div class="mentortag">MENTOR: '+esc(st.mentor)+'</div><div class="stype-banner">'+esc(stype)+'</div></div>'
+  +'<div class="diffbar"><span class="dlbl">Tune this stage:</span>'
+    +'<button class="btn ghost sm" onclick="retuneLesson('+i+',\'harder\')">HARDER</button>'
+    +'<button class="btn ghost sm" onclick="retuneLesson('+i+',\'realistic\')">MORE REALISTIC</button>'
+    +'<button class="btn ghost sm" onclick="retuneLesson('+i+',\'easier\')">EASIER</button>'
+    +'<button class="btn ghost sm" onclick="retuneLesson('+i+',\'regen\')">REGENERATE</button></div>'
+  +'<div class="ai-banner"><b>Live graded.</b> FORGE and BOSS responses are scored by your model against the Stage '+esc(st.no)+' standard. The FIELD MISSION requires real-world execution to unlock Stage '+esc(nextNo||"--")+'.</div>'
+  +q
+  +'<div class="phase ph-retrieve"><div class="ph"><span class="dot"></span>RETRIEVE<span class="xp">+'+(L.retrieve.xp||30)+' XP</span></div><div class="q"><div class="qt">'+safeHTML(L.retrieve.q)+'</div><div class="qopts">'+optBtns(L.retrieve)+'</div><div class="feedback"></div></div></div>'
+  +'<div class="phase ph-learn"><div class="ph"><span class="dot"></span>LEARN <span style="color:var(--muted-2);font-size:10px;letter-spacing:1px;text-transform:none;margin-left:6px">'+esc(stype)+'</span></div>'+safeHTML(L.learn)+'</div>'
+  +'<div class="phase ph-forge" id="forge'+i+'"><div class="ph"><span class="dot"></span>FORGE<span class="xp">up to +'+(L.forge.xp||45)+' XP</span></div>'
+    +'<div class="drill"><div class="dh">Exercise</div>'+esc(L.forge.intro)+'</div>'
+    +'<div class="resp-label">Your response // graded live</div><textarea class="resp" placeholder="Demonstrate it. Concrete beats lengthy every time."></textarea>'
+    +'<div class="corrupt-warn">Response submitted very quickly. Make sure you are engaging with the material, not guessing.</div>'
+    +'<div class="submitrow"><button class="submit-btn">SUBMIT FOR EVALUATION</button><span class="hint">scored against Stage '+esc(st.no)+' standard</span></div>'
+    +'<div class="spinner"><span class="pulse"></span>EVALUATING</div><div class="verdict"></div></div>'
+  +'<div class="phase ph-falsify"><div class="ph"><span class="dot"></span>FALSIFY</div><p>'+esc(L.falsify.text)+'</p>'
+    +'<div class="reveal"><button class="reveal-btn" data-xp="20">REVEAL THE STEELMAN (+20 XP)</button><div class="reveal-body">'+esc(L.falsify.reveal)+'</div></div></div>'
+  +'<div class="boss" id="bossbox'+i+'"><div class="bh">BOSS FIGHT</div><div class="bname">'+esc(L.boss.name||"The Boss")+'</div>'
+    +'<div class="hpwrap"><span class="lbl">HP</span><span class="hpbar"><i id="hp'+i+'" style="width:'+bossHP+'%"></i></span></div>'
+    +'<div class="bq">'+esc(L.boss.task)+'</div>'
+    +'<div class="resp-label">Your move // score equals damage</div><textarea class="resp" placeholder="The sharper and more specific, the more damage you deal."></textarea>'
+    +'<div class="corrupt-warn">Response submitted very quickly. Make sure you are engaging with the problem.</div>'
+    +'<div class="submitrow"><button class="submit-btn boss">ENGAGE</button><span class="hint">75+ drops the boss</span></div>'
+    +'<div class="spinner"><span class="pulse"></span>BOSS EVALUATING</div><div class="verdict"></div></div>'
+  +'<div class="complete-stamp" id="stamp'+i+'">STAGE '+esc(st.no)+' BOSS DOWN</div>'
+  +'<div class="mission-phase" id="missionbox'+i+'"><div class="mh">'+missionHead+'</div><div class="mname">'+esc(L.mission.name||"Field Mission")+'</div>'
+    +'<div class="mwhy">'+esc(L.mission.why||"")+'</div><p>'+esc(L.mission.task)+'</p>'
+    +'<div class="resp-label">Field log // real execution required</div><textarea class="resp" placeholder="Log what you actually did with specifics. Hypotheticals get sent back."></textarea>'
+    +'<div class="submitrow"><button class="submit-btn">SUBMIT FIELD LOG</button><span class="hint">'+gateHint+'</span></div>'
+    +'<div class="spinner"><span class="pulse"></span>VERIFYING</div><div class="verdict"></div>'
+    +'<div class="gate-status" id="gate'+i+'">'+gateLabel+'</div></div>'
+  +'<div class="session-card" id="session-card-'+i+'">'
+    +'<div class="sch">SESSION COMPLETE // GATE CLEARED</div>'
+    +'<div class="scrow">'
+    +'<div class="scstat"><div class="scval" data-xpval>0</div><div class="sclbl">Total XP</div></div>'
+    +'<div class="scstat"><div class="scval" data-cleared>--</div><div class="sclbl">Stages Cleared</div></div>'
+    +'</div>'
+    +'<div class="scrank">RANK: --</div>'
+    +'<div class="scnext"></div>'
+    +'<div class="scstate"></div>'
+    +'</div>'
+  +'<div class="lessonnav"><button onclick="openLesson('+(i-1)+')" '+(i===0?"disabled":"")+'>&larr; PREV</button>'
+    +'<button onclick="openSyllabus()">CURRICULUM</button>'
+    +'<button id="nextbtn'+i+'" onclick="openLesson('+(i+1)+')" '+nextDisabled+'>NEXT &rarr;</button></div>';
+}
+
+function wireLesson(i,L){
+  const root=document.getElementById("screen-lesson");
+  wireQuiz(root.querySelector(".ph-retrieve"),L.retrieve,()=>award(L.retrieve.xp||30,"RETRIEVE"));
+  root.querySelectorAll(".reveal-btn").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const body=btn.nextElementSibling;if(body.classList.contains("show"))return;
+      body.classList.add("show");const xp=parseInt(btn.dataset.xp||"0",10);if(xp)award(xp,"INSIGHT");
+      btn.textContent="CLAIMED";btn.disabled=true;btn.style.opacity=.5;
+    });
+  });
+  const st=COURSE.syllabus[i];
+  setupEval({root:document.getElementById("forge"+i),type:"FORGE",stage:st.no,skill:st.title,task:L.forge.intro,gold:L.forge.reveal,maxXP:L.forge.xp||45,onScore:()=>{}});
+  setupEval({root:document.getElementById("bossbox"+i),type:"BOSS",stage:st.no,skill:st.title,task:L.boss.task,gold:L.boss.gold||L.boss.task,maxXP:L.boss.dmg||70,onScore:(score)=>{
+    const hp=document.getElementById("hp"+i);
+    const newHP=Math.max(0,100-score);
+    if(hp)hp.style.width=newHP+"%";
+    if(!COURSE.progress.bosses)COURSE.progress.bosses={};
+    COURSE.progress.bosses[i]=newHP;
+    persistCourse();
+    if(score>=75){document.getElementById("stamp"+i).classList.add("show");}
+  }});
+  setupEval({root:document.getElementById("missionbox"+i),type:"MISSION",stage:st.no,skill:st.title,task:L.mission.task,
+    gold:"Evidence of ACTUAL real-world execution with every element logged specifically. Hypothetical or generic answers do not pass.",
+    maxXP:50,onScore:(score)=>{
+      if(score>=60){
+        const missions=COURSE.progress.missions||[];
+        if(!missions.includes(i)){missions.push(i);COURSE.progress.missions=missions;}
+        markReviewed(i); // first SRS entry
+        persistCourse();
+        document.getElementById("gate"+i).classList.add("show");
+        const nb=document.getElementById("nextbtn"+i);if(nb&&i+1<COURSE.syllabus.length)nb.disabled=false;
+        showSessionEnd(i);
+        const card=document.getElementById("card"+i);if(card)card.classList.add("complete");
+        // trigger background pre-gen of next lesson
+        setTimeout(()=>pregenNext(i+1),800);
+      }
+    }});
+}
+
+/* ============================================================
+   BACKGROUND PRE-GENERATION
+   ============================================================ */
+async function pregenNext(i){
+  if(!COURSE||i>=COURSE.syllabus.length||COURSE.lessons[i])return;
+  if(!CONFIG||!CONFIG.baseURL)return;
+  try{
+    const L=await genLesson(COURSE,i,COURSE.lessonDiff[i],null);
+    COURSE.lessons[i]=L;persistCourse();
+  }catch(e){/* silent fail, will generate on demand */}
+}
+
+/* ============================================================
+   LESSON NAV
+   ============================================================ */
+async function openLesson(i){
+  if(i<0||i>=COURSE.syllabus.length)return;
+  if(!isUnlocked(i)){toast("Clear Stage "+COURSE.syllabus[i-1].no+" field mission to unlock");return;}
+  go("lesson");
+  const screen=document.getElementById("screen-lesson");
+  if(COURSE.lessons[i]){
+    screen.innerHTML=buildLessonHTML(i,COURSE.lessons[i]);
+    wireLesson(i,COURSE.lessons[i]);
+    window.scrollTo({top:0,behavior:"instant"});
+    return;
+  }
+  const preview=document.getElementById("stream-preview");
+  if(preview)preview.textContent="";
+  screen.innerHTML='<div class="bigload show"><div class="ring"></div><div class="msg">Authoring Stage '+esc(COURSE.syllabus[i].no)+'</div><div class="sub">'+esc(COURSE.syllabus[i].title)+'</div><div class="stream-preview show" id="sp-inline"></div></div>';
+  window.scrollTo({top:0,behavior:"instant"});
+  try{
+    const spInline=screen.querySelector("#sp-inline");
+    const L=await genLesson(COURSE,i,COURSE.lessonDiff[i],spInline);
+    COURSE.lessons[i]=L;persistCourse();
+    screen.innerHTML=buildLessonHTML(i,L);
+    wireLesson(i,L);
+    window.scrollTo({top:0,behavior:"instant"});
+  }catch(err){
+    screen.innerHTML='<div class="btnrow" style="margin-top:30px"><button class="backbtn" onclick="openSyllabus()">&larr; CURRICULUM</button></div>'
+      +'<div class="card" style="border-left:3px solid var(--oxblood);margin-top:20px"><h3 style="color:var(--oxblood)">Authoring failed</h3><p class="note">'+esc(err.message)+'</p><div class="btnrow"><button class="btn" onclick="openLesson('+i+')">RETRY</button></div></div>';
+  }
+}
+
+async function retuneLesson(i,mode){
+  const cur=COURSE.lessonDiff[i]||{difficulty:COURSE.difficulty,realism:COURSE.realism};
+  let d=cur.difficulty,r=cur.realism;
+  if(mode==="harder") d=Math.min(95,d+15);
+  else if(mode==="easier") d=Math.max(25,d-15);
+  else if(mode==="realistic") r=Math.min(95,r+20);
+  COURSE.lessonDiff[i]={difficulty:d,realism:r};
+  delete COURSE.lessons[i];
+  persistCourse();
+  toast(mode==="regen"?"Regenerating stage":("Retuning to "+diffLabel(d)+" / "+realLabel(r)));
+  openLesson(i);
+}
+
+/* ============================================================
+   SYLLABUS SCREEN
+   ============================================================ */
+function renderSyllabus(){
+  const cleared=(COURSE.progress.missions||[]).length;
+  const total=COURSE.syllabus.length;
+  const xp=COURSE.progress.xp;
+  const rank=rankFor(xp);
+  const due=Object.keys(COURSE.progress.reviews||{}).filter(i=>{
+    const r=COURSE.progress.reviews[i];return r&&r.nextDue<Date.now();
+  }).length;
+  document.getElementById("syl-title").textContent=COURSE.topic;
+  document.getElementById("syl-deck").textContent=COURSE.deck||"";
+  document.getElementById("syl-meta").textContent="COURSE // "+total+" STAGES";
+  document.getElementById("syl-diff").textContent=diffLabel(COURSE.difficulty)+" // "+realLabel(COURSE.realism);
+  document.getElementById("syl-count").textContent=cleared+" / "+total+" cleared";
+  const mw=document.getElementById("syl-mission");
+  if(COURSE.mission){mw.style.display="block";document.getElementById("syl-mission-text").textContent=COURSE.mission;}
+  else mw.style.display="none";
+  document.getElementById("syl-stats").innerHTML=
+    '<div class="stat"><div class="sv">'+xp+'</div><div class="sl">XP Earned</div></div>'
+    +'<div class="stat"><div class="sv">'+rank+'</div><div class="sl">Rank</div></div>'
+    +'<div class="stat"><div class="sv">'+cleared+' / '+total+'</div><div class="sl">Stages Cleared</div></div>'
+    +'<div class="stat"><div class="sv" style="color:var(--violet)">'+due+'</div><div class="sl">Due for Review</div></div>'
+    +'<div class="stat"><div class="sv">'+diffLabel(COURSE.difficulty)+'</div><div class="sl">Difficulty</div></div>';
+  const grid=document.getElementById("syllabus-grid");grid.innerHTML="";
+  const now=Date.now();
+  COURSE.syllabus.forEach((s,i)=>{
+    const unlocked=isUnlocked(i),done=(COURSE.progress.missions||[]).includes(i);
+    const rev=(COURSE.progress.reviews||{})[i];
+    const isDue=done&&rev&&rev.nextDue<now;
+    const c=document.createElement("div");
+    c.className="lcard"+(unlocked?"":" locked")+(done?" complete":"")+(isDue?" review-due":"");
+    c.id="card"+i;
+    const stype=getStructureType(COURSE,i);
+    c.innerHTML='<span class="done">CLEARED</span><span class="lock">LOCKED</span><span class="rdue">REVIEW DUE</span>'
+      +'<div class="no">STAGE '+esc(s.no)+'</div><div class="lt">'+esc(s.title)+'</div>'
+      +'<div class="mt">'+esc(s.mentor)+' // '+esc(s.mtag)+'</div>'
+      +'<span class="stype-tag">'+esc(stype)+'</span>';
+    c.onclick=()=>isDue?openReviewMode(COURSE.id,i):openLesson(i);
+    grid.appendChild(c);
+  });
+  document.getElementById("syl-foot").textContent="Difficulty "+COURSE.difficulty+" // Realism "+COURSE.realism+" // Model "+(CONFIG?CONFIG.model:"none");
+  refreshRail();
+}
+function openSyllabus(){go("syllabus");renderSyllabus();}
+
+async function retuneCourse(mode){
+  let d=COURSE.difficulty,r=COURSE.realism;
+  if(mode==="harder") d=Math.min(95,d+15);
+  else if(mode==="easier") d=Math.max(25,d-15);
+  else if(mode==="realistic") r=Math.min(95,r+20);
+  COURSE.difficulty=d;COURSE.realism=r;
+  go("loading");
+  document.getElementById("load-msg").textContent="Rebuilding the arc";
+  document.getElementById("load-sub").textContent="Recalibrating to "+diffLabel(d)+" / "+realLabel(r);
+  try{
+    await genSyllabus(COURSE);
+    COURSE.lessons={};COURSE.lessonDiff={};
+    COURSE.progress.missions=[];COURSE.progress.bosses={};
+    persistCourse();openSyllabus();
+    toast("Course retuned to "+diffLabel(d)+" / "+realLabel(r)+". Stage gates reset.");
+  }catch(err){toast(err.message,true);openSyllabus();}
+}
+
+/* ============================================================
+   COURSE CREATION
+   ============================================================ */
+function readSeg(id){const on=document.querySelector("#"+id+" button.on");return on?parseInt(on.dataset.v,10):55;}
+async function generateCourse(){
+  const topic=document.getElementById("in-topic").value.trim();
+  if(!topic){toast("Enter a topic first");document.getElementById("in-topic").focus();return;}
+  if(!CONFIG){toast("Connect a provider in Settings first",true);go("settings");return;}
+  const course=newCourseObj({
+    topic,mission:document.getElementById("in-mission").value.trim(),
+    difficulty:readSeg("seg-diff"),realism:readSeg("seg-real"),
+    stageCount:parseInt(document.getElementById("in-stages").value,10),
+    extra:document.getElementById("in-extra").value.trim()
+  });
+  COURSE=course;
+  const gb=document.getElementById("gen-btn");gb.disabled=true;
+  go("loading");
+  document.getElementById("load-msg").textContent="Forging your curriculum";
+  document.getElementById("load-sub").textContent="Designing the arc and calibrating difficulty";
+  try{
+    await genSyllabus(COURSE);
+    persistCourse();renderLibrary();openSyllabus();
+    // pre-generate stage 1 immediately in background
+    setTimeout(()=>pregenNext(0),1200);
+  }catch(err){
+    COURSE=null;go("home");toast("Generation failed: "+err.message,true);
+  }finally{gb.disabled=false;}
+}
+
+/* ============================================================
+   LIBRARY
+   ============================================================ */
+function renderLibrary(){
+  const wrap=document.getElementById("library-wrap"),grid=document.getElementById("library");
+  if(!LIB.length){wrap.style.display="none";return;}
+  wrap.style.display="block";
+  document.getElementById("lib-count").textContent=LIB.length+" saved";
+  const now=Date.now();
+  grid.innerHTML="";
+  LIB.forEach(c=>{
+    const cleared=(c.progress&&c.progress.missions?c.progress.missions.length:0);
+    const total=(c.syllabus?c.syllabus.length:c.stageCount)||"?";
+    const hasDue=c.progress&&c.progress.reviews&&Object.keys(c.progress.reviews).some(i=>{
+      const r=c.progress.reviews[i];return r&&r.nextDue<now&&(c.progress.missions||[]).includes(Number(i));
+    });
+    const el=document.createElement("div");
+    el.className="ccard";
+    el.innerHTML='<div class="due-dot'+(hasDue?" show":"")+'"></div><button class="del" title="delete">x</button>'
+      +'<div class="ct">'+esc(c.topic)+'</div>'
+      +'<div class="cm">'+diffLabel(c.difficulty)+' // '+realLabel(c.realism)+' // '+cleared+'/'+total+' cleared</div>';
+    el.querySelector(".del").onclick=(e)=>{e.stopPropagation();if(confirm("Delete this course?")){LIB=LIB.filter(x=>x.id!==c.id);saveJSON("scholar.library",LIB);renderLibrary();}};
+    el.onclick=()=>{COURSE=LIB.find(x=>x.id===c.id);if(!COURSE.lessonDiff)COURSE.lessonDiff={};if(!COURSE.lessons)COURSE.lessons={};if(!COURSE.progress.reviews)COURSE.progress.reviews={};if(!COURSE.progress.bosses||Array.isArray(COURSE.progress.bosses))COURSE.progress.bosses={};openSyllabus();};
+    grid.appendChild(el);
+  });
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function fillProviderSelect(){
+  const sel=document.getElementById("set-provider");sel.innerHTML="";
+  Object.keys(PROVIDERS).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=PROVIDERS[k].label;sel.appendChild(o);});
+}
+function onProviderChange(){
+  const k=document.getElementById("set-provider").value,p=PROVIDERS[k];
+  document.getElementById("set-baseurl").value=p.baseURL;
+  document.getElementById("set-model").value=p.model;
+  document.getElementById("prov-note").textContent=p.note;
+}
+function loadSettingsUI(){
+  fillProviderSelect();
+  const pk=(CONFIG&&CONFIG.provider)||"openrouter";
+  const sel=document.getElementById("set-provider");sel.value=pk;
+  onProviderChange();
+  if(CONFIG){
+    document.getElementById("set-baseurl").value=CONFIG.baseURL||"";
+    document.getElementById("set-model").value=CONFIG.model||"";
+    document.getElementById("set-key").value=CONFIG.key||"";
+    const t=Math.round((CONFIG.temperature!=null?CONFIG.temperature:0.55)*100);
+    document.getElementById("set-temp").value=t;document.getElementById("tempval").textContent=(t/100).toFixed(2);
+  }
+}
+function saveSettings(){
+  const provider=document.getElementById("set-provider").value;
+  const kind=PROVIDERS[provider].kind;
+  const baseURL=document.getElementById("set-baseurl").value.trim();
+  const model=document.getElementById("set-model").value.trim();
+  if(!baseURL){toast("Base URL required",true);return;}
+  if(!model){toast("Model id required",true);return;}
+  CONFIG={provider,kind,baseURL,model,key:document.getElementById("set-key").value.trim(),temperature:parseInt(document.getElementById("set-temp").value,10)/100};
+  saveJSON("scholar.config",CONFIG);
+  updateProvTag();checkSetup();
+  toast("Provider saved");
+}
+async function testConnection(){
+  saveSettings();
+  const r=document.getElementById("test-result");r.innerHTML='<span class="pill">testing...</span>';
+  try{
+    const out=await llmChat([{role:"user",content:"Reply with exactly: OK"}],{maxTokens:12,temperature:0});
+    r.innerHTML=/ok/i.test(out)?'<span class="pill ok">connected</span>':'<span class="pill ok">responded</span>';
+  }catch(err){
+    r.innerHTML='<span class="pill bad">failed</span>';
+    toast(err.message,true);
+  }
+}
+function updateProvTag(){
+  const t=document.getElementById("provtag");
+  if(t)t.textContent=CONFIG?(PROVIDERS[CONFIG.provider]?PROVIDERS[CONFIG.provider].label.split(" ")[0].toUpperCase():"CUSTOM")+" // "+CONFIG.model:"NO PROVIDER";
+}
+function checkSetup(){document.getElementById("needsetup").style.display=CONFIG?"none":"block";}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+function go(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const s=document.getElementById("screen-"+name);if(s)s.classList.add("active");
+  document.body.classList.toggle("incourse",(name==="lesson"||name==="syllabus")&&!!COURSE);
+  if(name==="settings")loadSettingsUI();
+  if(name==="home"){renderLibrary();renderReviewQueue();checkSetup();}
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+/* ============================================================
+   KEYBOARD NAV
+   ============================================================ */
+document.addEventListener("keydown",(e)=>{
+  const tag=document.activeElement&&document.activeElement.tagName;
+  if(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT")return;
+  const active=[...document.querySelectorAll(".screen.active")][0];
+  if(!active)return;
+  const screen=active.id;
+  if(e.key==="Escape"){
+    if(screen==="screen-lesson") openSyllabus();
+    else if(screen==="screen-syllabus") go("home");
+    else if(screen==="screen-settings") go("home");
+    return;
+  }
+  if(screen==="screen-syllabus"&&COURSE){
+    if(e.key==="j"||e.key==="ArrowDown"){
+      // find next unlocked uncomplete stage
+      const idx=COURSE.syllabus.findIndex((_,i)=>isUnlocked(i)&&!(COURSE.progress.missions||[]).includes(i));
+      if(idx>=0)openLesson(idx);
+    }
+    if(e.key==="k"||e.key==="ArrowUp")openSyllabus();
+    const n=parseInt(e.key,10);
+    if(n>=1&&n<=9&&n<=COURSE.syllabus.length)openLesson(n-1);
+  }
+});
+
+/* ============================================================
+   SAMPLE COURSE
+   ============================================================ */
+function loadSample(){
+  COURSE={
+    id:"sample",topic:"Reading People (Sample)",mission:"See how Scholar structures a course. Connect a provider to generate real courses on any topic.",
+    difficulty:60,realism:70,stageCount:3,extra:"",
+    deck:"A 3-stage sample showing Scholar's full loop: retrieve, learn, forge, falsify, boss, and field mission. Connect a provider in Settings to generate full courses on any topic and to have your responses graded live.",
+    syllabus:[
+      {no:"01",title:"The Behavioral Baseline",mentor:"The Reader",mtag:"OBSERVE",objective:"Establish a person's normal so deviations become visible."},
+      {no:"02",title:"Clusters Over Singles",mentor:"The Reader",mtag:"INTERPRET",objective:"Read signals in clusters tied to triggers, never single tells."},
+      {no:"03",title:"Synthesis: The Live Read",mentor:"The Reader",mtag:"INTEGRATE",objective:"Run baseline, deviation, and restraint together in real time."}
+    ],
+    structureTypes:["Reference Build","Case Study","Synthesis Sprint"],
+    lessons:{0:{
+      structureType:"Reference Build",
+      retrieve:{q:"What must you establish <em>before</em> interpreting any gesture?",opts:[["The person's own baseline of normal behavior",true],["The one universal signal of deception",false],["Their personality type from a framework",false]],ok:"Correct. Meaning lives in deviation from the person's own normal, not from a universal catalogue.",no:"There is no universal tell. Baseline first, always.",xp:30},
+      learn:"<p>You cannot read a person until you know their <strong>normal</strong>. A behavioral baseline is the raw material of interpretation: without it, you are reading noise as signal.</p><p>Everyone has a baseline rate of blinking, touching their face, moving their hands, varying their vocal pitch, and distributing their weight. What matters is not the behavior itself but the <em>change</em> from that person's own normal, at a specific moment, in response to a specific stimulus.</p><ul><li><strong>Read in clusters.</strong> One crossed arm means nothing. A cluster of three or more signals pointing the same direction, at the same trigger, is worth noting.</li><li><strong>Weight the honest channels.</strong> People control their face first and their feet last. The lower body is usually the last to receive the instruction to perform.</li><li><strong>Context is primary.</strong> Trembling hands mean anxiety in one setting and cold in another. Context disambiguates everything.</li><li><strong>Establish before observing.</strong> Spend the first few minutes of any interaction watching before interpreting.</li></ul><p>This is a sample lesson. Connect a provider in Settings to generate a full course on any topic, graded live against your specific standard.</p>",
+      forge:{intro:"Pick a person you can observe right now. Spend two minutes watching before writing anything. Then log their baseline on three channels: hands, voice, posture. Then name one deviation you saw and the exact moment or trigger that produced it.",reveal:"A strong answer names a concrete baseline per channel (not generic descriptions), identifies a specific deviation tied to a specific moment or trigger, and avoids any verdict about what the deviation means.",xp:45},
+      falsify:{text:"If demeanor is so readable, why do studies consistently show that people detect deception barely above chance?",reveal:"Because most people look for universal tells (which do not exist) instead of baseline deviations (which do). Reading gives better hypotheses and better questions, not verdicts. You identify a loaded topic and probe it with open questions; you never convict from a single signal."},
+      boss:{name:"The Tell That Deceives",task:"A still, even-voiced person suddenly touches their neck and tightens their voice exactly when you mention a shared friend. Write the disciplined read: establish what the baseline was, name the cluster and its trigger, and state what you would do next. Do not convict them.",gold:"Registers a genuine cluster deviating from a stated baseline at a specific trigger, marks the topic as loaded, and proposes a probing response rather than a verdict about deception.",dmg:60},
+      mission:{name:"Baseline a Real Person",why:"Reading is a real-world rep sport, not a reading-about-reading sport.",task:"Observe one real person for at least two minutes in a real conversation or video call. Log: their baseline on three channels, one deviation you observed, the exact trigger, and what you would probe next. Log what actually happened, not what you plan to do."},
+      quote:["The mouth lies all day. The feet rarely bother to.","Mentor // The Reader"]
+    }},
+    lessonDiff:{},progress:{xp:0,missions:[],bosses:{},reviews:{}},created:Date.now()
+  };
+  openSyllabus();
+  toast("Sample loaded. Connect a provider in Settings to generate real courses.");
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+  document.querySelectorAll(".seg").forEach(seg=>{
+    seg.addEventListener("click",e=>{
+      const b=e.target.closest("button");if(!b)return;
+      seg.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+    });
+  });
+  const sr=document.getElementById("in-stages"),sv=document.getElementById("stageval");
+  if(sr)sr.addEventListener("input",()=>sv.textContent=sr.value);
+  const tr=document.getElementById("set-temp");
+  if(tr)tr.addEventListener("input",()=>{document.getElementById("tempval").textContent=(tr.value/100).toFixed(2);});
+  updateProvTag();checkSetup();renderLibrary();renderReviewQueue();refreshRail();
+})();
+</script>
+</body>
+</html>

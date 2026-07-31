@@ -1,0 +1,43 @@
+plugins { id("com.android.application") }
+
+configurations.configureEach {
+    resolutionStrategy.force(
+        "org.jetbrains.kotlin:kotlin-stdlib:1.8.22",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.8.22",
+        "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.8.22"
+    )
+}
+
+android {
+    namespace "com.scholar.learning"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.scholar.learning"
+        minSdk 26
+        targetSdk 34
+        versionCode 3
+        versionName "3.0.0"
+    }
+
+    buildTypes {
+        debug { applicationIdSuffix ".debug"; versionNameSuffix "-debug" }
+        release { minifyEnabled false }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+}
+
+dependencies {
+    implementation "androidx.appcompat:appcompat:1.7.1"
+    implementation "androidx.activity:activity:1.8.2"
+    implementation "androidx.webkit:webkit:1.12.1"
+}
