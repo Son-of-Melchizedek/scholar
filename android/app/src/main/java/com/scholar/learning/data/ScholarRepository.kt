@@ -1,6 +1,7 @@
 package com.scholar.learning.data
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.scholar.learning.data.db.ScholarDatabase
 import com.scholar.learning.data.llm.ChatMessageDto
 import com.scholar.learning.data.llm.LlmClient
@@ -120,7 +121,7 @@ class ScholarRepository(
             estimatedMinutes = course.estimatedMinutes
         )
         // Atomic: course + lessons persist or nothing does (no orphan courses).
-        val courseId = androidx.room.withTransaction(db) {
+        val courseId = db.withTransaction {
             val id = db.courseDao().upsert(entity)
             val lessons = mutableListOf<LessonEntity>()
             course.modules.forEachIndexed { moduleIdx, module ->
