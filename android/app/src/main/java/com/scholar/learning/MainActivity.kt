@@ -41,6 +41,8 @@ import com.scholar.learning.ui.screens.home.HomeScreen
 import com.scholar.learning.ui.screens.home.HomeViewModel
 import com.scholar.learning.ui.screens.lesson.LessonScreen
 import com.scholar.learning.ui.screens.lesson.LessonViewModel
+import com.scholar.learning.ui.screens.review.ReviewScreen
+import com.scholar.learning.ui.screens.review.ReviewViewModel
 import com.scholar.learning.ui.theme.ScholarDimens
 import com.scholar.learning.ui.theme.ScholarTheme
 
@@ -106,6 +108,10 @@ fun ScholarApp(
             }
             composable(ScholarDestination.Profile.route) {
                 PlaceholderScreen(title = "Profile", subtitle = "Chunk 11 — themes, provider settings, mode")
+            }
+            composable(ScholarRoutes.REVIEW) {
+                val vm: ReviewViewModel = viewModel(factory = ReviewViewModel.factory(repository))
+                ReviewScreen(viewModel = vm, onBack = { navController.popBackStack() })
             }
             composable(
                 route = ScholarRoutes.COURSE,

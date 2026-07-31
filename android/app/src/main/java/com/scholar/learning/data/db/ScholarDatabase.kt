@@ -81,6 +81,9 @@ interface LessonDao {
 
 @Dao
 interface ReviewDao {
+    @Query("SELECT * FROM review_items WHERE id = :id")
+    suspend fun getById(id: Long): ReviewItemEntity?
+
     @Query("SELECT * FROM review_items WHERE dueAt <= :now ORDER BY dueAt ASC")
     fun observeDue(now: Long): Flow<List<ReviewItemEntity>>
 

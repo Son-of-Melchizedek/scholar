@@ -47,6 +47,21 @@ class ScholarRepository(
     fun observeWeakAreas(): Flow<List<ReviewItemEntity>> = db.reviewDao().observeWeak()
     fun observeMastered(): Flow<List<ReviewItemEntity>> = db.reviewDao().observeMastered()
 
+    suspend fun reviewDueNow(): List<ReviewItemEntity> = db.reviewDao().due(System.currentTimeMillis())
+
+    /** SM-2 grade: quality 0-3 (again/hard/good/easy) → interval + ease update. */
+    suspend fun gradeReview(itemId: Long, quality: Int) {
+        val item = db.reviewDao().getById(itemId) ?: return
+        val now = System.currentTimeMillis()
+        val intervalDays = when {
+            quality <= 0 -> 0 // again → due immediately
+            quality == 1 -> item.intervalDays.coerceAtLeast(1)
+            quality == 2 -> (item.intervalDays * 2).coerceAtLeast(1)
+            else -> (item.intervalDays * 3).coerceAtLeast(2)
+        }
+        db.reviewDao().grade(itemId, quality, intervalDays, now + intervalDays * 86_400_000L, now)
+    }
+
     suspend fun gradeReview(itemId: Long, confidence: Int, intervalDays: Int) {
         val now = System.currentTimeMillis()
         db.reviewDao().grade(itemId, confidence, intervalDays, now + intervalDays * 86_400_000L, now)

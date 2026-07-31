@@ -34,6 +34,7 @@ object ScholarRoutes {
 
     const val COURSE = "course/{courseId}"
     const val LESSON = "lesson/{courseId}/{lessonId}"
+    const val REVIEW = "review"
 
     fun course(courseId: Long) = "course/$courseId"
     fun lesson(courseId: Long, lessonId: Long) = "lesson/$courseId/$lessonId"
