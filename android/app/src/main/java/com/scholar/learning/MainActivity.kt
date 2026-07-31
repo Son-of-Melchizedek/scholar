@@ -31,6 +31,8 @@ import com.scholar.learning.ui.components.GlassBottomNav
 import com.scholar.learning.ui.navigation.ScholarDestination
 import com.scholar.learning.ui.navigation.ScholarRoutes
 import com.scholar.learning.ui.screens.PlaceholderScreen
+import com.scholar.learning.ui.screens.courses.CoursesScreen
+import com.scholar.learning.ui.screens.courses.CoursesViewModel
 import com.scholar.learning.ui.screens.home.HomeScreen
 import com.scholar.learning.ui.screens.home.HomeViewModel
 import com.scholar.learning.ui.theme.ScholarDimens
@@ -80,7 +82,11 @@ fun ScholarApp(
                 )
             }
             composable(ScholarDestination.Courses.route) {
-                PlaceholderScreen(title = "Courses", subtitle = "Chunk 5 — tabs, stats, course cards")
+                val vm: CoursesViewModel = viewModel(factory = CoursesViewModel.factory(repository, prefs))
+                CoursesScreen(
+                    viewModel = vm,
+                    onOpenCourse = { id -> navController.navigate(ScholarRoutes.course(id)) }
+                )
             }
             composable(ScholarDestination.Create.route) {
                 PlaceholderScreen(title = "Create", subtitle = "Chunk 6 — guided 6-step course wizard")
