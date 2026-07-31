@@ -1,0 +1,210 @@
+package com.scholar.learning.data
+
+import android.content.Context
+import com.scholar.learning.data.db.ScholarDatabase
+import com.scholar.learning.data.llm.ChatMessageDto
+import com.scholar.learning.data.llm.LlmClient
+import com.scholar.learning.data.llm.ProviderPreset
+import com.scholar.learning.data.llm.ProviderPresets
+import com.scholar.learning.data.model.CourseEntity
+import com.scholar.learning.data.model.Difficulty
+import com.scholar.learning.data.model.GeneratedBlock
+import com.scholar.learning.data.model.GeneratedCourse
+import com.scholar.learning.data.model.GeneratedLesson
+import com.scholar.learning.data.model.GeneratedModule
+import com.scholar.learning.data.model.LessonEntity
+import com.scholar.learning.data.model.NodeState
+import com.scholar.learning.data.model.NodeType
+import com.scholar.learning.data.model.ReviewItemEntity
+import com.scholar.learning.data.prefs.ScholarPrefs
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.encodeToString
+
+/**
+ * ScholarRepository — single facade over Room + DataStore + LLM client.
+ * Fresh-start storage (discovery decision 4); hybrid providers (decision 3).
+ */
+class ScholarRepository(
+    context: Context,
+    private val db: ScholarDatabase = ScholarDatabase.get(context),
+    private val prefs: ScholarPrefs = ScholarPrefs(context),
+    private val llm: LlmClient = LlmClient(),
+    private val json: Json = Json { ignoreUnknownKeys = true }
+) {
+    // ── Courses ──────────────────────────────────────────────────────────────
+    fun observeCourses(): Flow<List<CourseEntity>> = db.courseDao().observeAll()
+    fun observeCourse(id: Long): Flow<CourseEntity?> = db.courseDao().observeById(id)
+    fun observeCompleted(): Flow<List<CourseEntity>> = db.courseDao().observeCompleted()
+    fun observeLessons(courseId: Long): Flow<List<LessonEntity>> = db.lessonDao().observeForCourse(courseId)
+
+    // ── Review ───────────────────────────────────────────────────────────────
+    fun observeReviewDue(): Flow<List<ReviewItemEntity>> = db.reviewDao().observeDue(System.currentTimeMillis())
+    fun observeWeakAreas(): Flow<List<ReviewItemEntity>> = db.reviewDao().observeWeak()
+    fun observeMastered(): Flow<List<ReviewItemEntity>> = db.reviewDao().observeMastered()
+
+    suspend fun gradeReview(itemId: Long, confidence: Int, intervalDays: Int) {
+        val now = System.currentTimeMillis()
+        db.reviewDao().grade(itemId, confidence, intervalDays, now + intervalDays * 86_400_000L, now)
+    }
+
+    suspend fun addReviewItem(item: ReviewItemEntity) = db.reviewDao().upsert(item)
+
+    // ── Chat ─────────────────────────────────────────────────────────────────
+    fun observeChat(): Flow<List<com.scholar.learning.data.model.ChatMessageEntity>> = db.chatDao().observeRecent()
+
+    suspend fun saveChatMessage(role: String, content: String, courseId: Long? = null, lessonId: Long? = null) {
+        db.chatDao().insert(
+            com.scholar.learning.data.model.ChatMessageEntity(
+                role = role, content = content, courseId = courseId, lessonId = lessonId
+            )
+        )
+    }
+
+    // ── Streak / XP ──────────────────────────────────────────────────────────
+    suspend fun touchStreak(): Int = prefs.touchStreak()
+
+    // ── Course generation ────────────────────────────────────────────────────
+
+    /**
+     * Generate a full course (modules → lessons → blocks) from the create-flow
+     * wizard answers. Parses the LLM's JSON into GeneratedCourse and persists it.
+     */
+    suspend fun generateCourse(
+        topic: String,
+        level: String,
+        goal: String,
+        intensity: String,
+        dailyMinutes: Int,
+        learningStyles: List<String>
+    ): CourseEntity {
+        val settings = prefs.current()
+        // Hybrid provider model: custom provider's base URL comes from prefs.
+        val preset = ProviderPresets.byId(settings.provider).copy(
+            baseUrl = settings.baseUrl.ifBlank { ProviderPresets.byId(settings.provider).baseUrl }
+        )
+        val prompt = buildGenerationPrompt(topic, level, goal, intensity, dailyMinutes, learningStyles)
+
+        // Course generation uses the non-streaming path: the JSON payload is
+        // parsed whole, and the UI shows staged progress (not token-by-token).
+        val raw = llm.complete(
+            preset = preset,
+            apiKey = settings.apiKey,
+            configuredModel = settings.model,
+            messages = listOf(
+                ChatMessageDto("system", COURSE_GENERATION_SYSTEM),
+                ChatMessageDto("user", prompt)
+            ),
+            temperature = 0.6,
+            maxTokens = 4096
+        )
+
+        val course = parseGeneratedCourse(raw, topic)
+        return persistCourse(course, topic)
+    }
+
+    private suspend fun persistCourse(course: GeneratedCourse, topic: String): CourseEntity {
+        val difficulty = when (course.difficulty.lowercase()) {
+            "beginner", "easy" -> Difficulty.EASY
+            "advanced", "hard" -> Difficulty.HARD
+            else -> Difficulty.MEDIUM
+        }
+        val totalLessons = course.modules.sumOf { it.lessons.size }
+        val entity = CourseEntity(
+            title = course.title.ifBlank { topic },
+            description = course.description,
+            topic = topic,
+            difficulty = difficulty,
+            totalLessons = totalLessons,
+            estimatedMinutes = course.estimatedMinutes
+        )
+        val courseId = db.courseDao().upsert(entity)
+
+        val lessons = mutableListOf<LessonEntity>()
+        course.modules.forEachIndexed { moduleIdx, module ->
+            module.lessons.forEachIndexed { lessonIdx, lesson ->
+                lessons += LessonEntity(
+                    courseId = courseId,
+                    moduleIndex = moduleIdx,
+                    lessonIndex = lessonIdx,
+                    title = lesson.title,
+                    type = parseNodeType(lesson.type),
+                    state = if (moduleIdx == 0 && lessonIdx == 0) NodeState.CURRENT else NodeState.LOCKED,
+                    objective = lesson.objective,
+                    contentJson = json.encodeToString(lesson.blocks.ifEmpty { defaultBlocks(lesson) })
+                )
+            }
+        }
+        db.lessonDao().insertAll(lessons)
+        return entity.copy(id = courseId)
+    }
+
+    private fun parseNodeType(raw: String): NodeType = when (raw.lowercase()) {
+        "quiz" -> NodeType.QUIZ
+        "practice" -> NodeType.PRACTICE
+        "project" -> NodeType.PROJECT
+        "review" -> NodeType.REVIEW
+        "milestone", "challenge" -> NodeType.MILESTONE
+        else -> NodeType.LESSON
+    }
+
+    private fun defaultBlocks(lesson: GeneratedLesson): List<GeneratedBlock> = listOf(
+        GeneratedBlock("explanation", lesson.objective.ifBlank { "Learn ${lesson.title}." }),
+        GeneratedBlock("summary", "Review what you learned in ${lesson.title}.")
+    )
+
+    private fun parseGeneratedCourse(raw: String, topic: String): GeneratedCourse {
+        // Extract the first JSON object (LLMs sometimes wrap in fences/prose).
+        val start = raw.indexOf('{')
+        val end = raw.lastIndexOf('}')
+        if (start >= 0 && end > start) {
+            runCatching {
+                return json.decodeFromString<GeneratedCourse>(raw.substring(start, end + 1))
+            }
+        }
+        // Fallback: minimal course with one lesson so generation never dead-ends.
+        return GeneratedCourse(
+            title = topic,
+            description = "A course about $topic",
+            difficulty = "medium",
+            estimatedMinutes = 30,
+            modules = listOf(
+                GeneratedModule("Foundations", listOf(GeneratedLesson("Introduction to $topic", "lesson", "Understand the basics of $topic.")))
+            )
+        )
+    }
+
+    // ── Prompt construction ──────────────────────────────────────────────────
+
+    private fun buildGenerationPrompt(
+        topic: String,
+        level: String,
+        goal: String,
+        intensity: String,
+        dailyMinutes: Int,
+        learningStyles: List<String>
+    ): String = """
+        Topic: $topic
+        Current level: $level
+        Learning goal: $goal
+        Course intensity: $intensity
+        Daily commitment: $dailyMinutes minutes
+        Preferred learning styles: ${learningStyles.joinToString(", ")}
+
+        Build the course now. Respond ONLY with valid JSON matching:
+        {"title": "...", "description": "...", "difficulty": "beginner|intermediate|advanced",
+         "estimatedMinutes": N,
+         "modules": [{"title": "...", "lessons": [{"title": "...", "type": "lesson|quiz|practice|project|review|milestone",
+           "objective": "...", "blocks": [{"kind": "explanation|example|question|summary", "text": "...",
+           "options": ["..."], "answer": "...", "explanation": "..."}]}]}]}
+        Adapt depth to "$intensity" and lesson count to "$dailyMinutes" minutes/day.
+    """.trimIndent()
+
+    private companion object {
+        const val COURSE_GENERATION_SYSTEM =
+            "You are Scholar, an expert curriculum designer. You build structured, " +
+            "progressive courses with clear objectives, engaging explanations, worked " +
+            "examples, and checkpoints. JSON only. No markdown fences."
+    }
+}
