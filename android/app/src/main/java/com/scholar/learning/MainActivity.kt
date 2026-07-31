@@ -31,6 +31,8 @@ import com.scholar.learning.ui.components.GlassBottomNav
 import com.scholar.learning.ui.navigation.ScholarDestination
 import com.scholar.learning.ui.navigation.ScholarRoutes
 import com.scholar.learning.ui.screens.PlaceholderScreen
+import com.scholar.learning.ui.screens.course.CourseDetailScreen
+import com.scholar.learning.ui.screens.course.CourseDetailViewModel
 import com.scholar.learning.ui.screens.courses.CoursesScreen
 import com.scholar.learning.ui.screens.courses.CoursesViewModel
 import com.scholar.learning.ui.screens.create.CreateCourseScreen
@@ -103,8 +105,17 @@ fun ScholarApp(
             composable(ScholarDestination.Profile.route) {
                 PlaceholderScreen(title = "Profile", subtitle = "Chunk 11 — themes, provider settings, mode")
             }
-            composable(ScholarRoutes.COURSE) {
-                PlaceholderScreen(title = "Course", subtitle = "Chunk 7 — overview hero + learning path")
+            composable(
+                route = ScholarRoutes.COURSE,
+                arguments = listOf(androidx.navigation.navArgument("courseId") { type = androidx.navigation.NavType.LongType })
+            ) { entry ->
+                val courseId = entry.arguments?.getLong("courseId") ?: 0L
+                val vm: CourseDetailViewModel = viewModel(factory = CourseDetailViewModel.factory(repository, courseId))
+                CourseDetailScreen(
+                    viewModel = vm,
+                    onBack = { navController.popBackStack() },
+                    onOpenLesson = { cid, lid -> navController.navigate(ScholarRoutes.lesson(cid, lid)) }
+                )
             }
             composable(ScholarRoutes.LESSON) {
                 PlaceholderScreen(title = "Lesson", subtitle = "Chunk 8 — lesson blocks + AI actions")
