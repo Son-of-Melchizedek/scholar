@@ -33,6 +33,8 @@ import com.scholar.learning.ui.navigation.ScholarRoutes
 import com.scholar.learning.ui.screens.PlaceholderScreen
 import com.scholar.learning.ui.screens.courses.CoursesScreen
 import com.scholar.learning.ui.screens.courses.CoursesViewModel
+import com.scholar.learning.ui.screens.create.CreateCourseScreen
+import com.scholar.learning.ui.screens.create.CreateCourseViewModel
 import com.scholar.learning.ui.screens.home.HomeScreen
 import com.scholar.learning.ui.screens.home.HomeViewModel
 import com.scholar.learning.ui.theme.ScholarDimens
@@ -89,7 +91,11 @@ fun ScholarApp(
                 )
             }
             composable(ScholarDestination.Create.route) {
-                PlaceholderScreen(title = "Create", subtitle = "Chunk 6 — guided 6-step course wizard")
+                val vm: CreateCourseViewModel = viewModel(factory = CreateCourseViewModel.factory(repository))
+                CreateCourseScreen(
+                    viewModel = vm,
+                    onGenerated = { id -> navController.navigate(ScholarRoutes.course(id)) }
+                )
             }
             composable(ScholarDestination.AiHelp.route) {
                 PlaceholderScreen(title = "AI Help", subtitle = "Chunk 10 — learning assistant chat")
