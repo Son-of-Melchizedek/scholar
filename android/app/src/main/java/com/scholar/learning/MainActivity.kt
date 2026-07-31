@@ -68,6 +68,29 @@ internal fun resolveDarkMode(mode: String?, systemDefault: Boolean): Boolean = w
     else -> systemDefault // "system" or unset
 }
 
+/**
+ * App-wide theme wrapper: derives dark mode, atmosphere, and reduced motion from
+ * the prefs snapshot and applies them via ScholarTheme. Extracted so tests can
+ * assert the actual palette application (not just the derivation).
+ */
+@Composable
+internal fun ScholarAppTheme(
+    prefsSnapshot: ScholarPrefs.PrefsSnapshot?,
+    content: @Composable () -> Unit
+) {
+    val darkMode = resolveDarkMode(prefsSnapshot?.darkMode, isSystemInDarkTheme())
+    val atmosphere = atmosphereFor(prefsSnapshot?.theme ?: "aurora")
+    val reducedMotion = prefsSnapshot?.reducedMotion == true
+    ScholarTheme(darkMode = darkMode, atmosphere = atmosphere, reducedMotion = reducedMotion) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            content()
+        }
+    }
+}
+
 @Composable
 fun ScholarApp(
     repository: ScholarRepository,
@@ -75,18 +98,12 @@ fun ScholarApp(
     navController: NavHostController = rememberNavController()
 ) {
     val prefsSnapshot by prefs.snapshot.collectAsStateWithLifecycle(initialValue = null)
-    val darkMode = resolveDarkMode(prefsSnapshot?.darkMode, isSystemInDarkTheme())
-    val atmosphere = atmosphereFor(prefsSnapshot?.theme ?: "aurora")
     val reducedMotion = prefsSnapshot?.reducedMotion == true
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    ScholarTheme(darkMode = darkMode, atmosphere = atmosphere, reducedMotion = reducedMotion) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
+    ScholarAppTheme(prefsSnapshot = prefsSnapshot) {
+        Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = ScholarDestination.Home.route,
@@ -177,5 +194,4 @@ fun ScholarApp(
             }
         }
     }
-}
 }

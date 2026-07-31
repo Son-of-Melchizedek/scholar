@@ -2,6 +2,7 @@ package com.scholar.learning.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.scholar.learning.data.db.ChatDao
 import com.scholar.learning.data.db.ScholarDatabase
 import com.scholar.learning.data.llm.ChatMessageDto
 import com.scholar.learning.data.llm.LlmClient
@@ -28,12 +29,16 @@ import kotlinx.serialization.encodeToString
  * Fresh-start storage (discovery decision 4); hybrid providers (decision 3).
  */
 class ScholarRepository(
-    context: Context,
+    private val context: Context,
     private val db: ScholarDatabase = ScholarDatabase.get(context),
     private val prefs: ScholarPrefs = ScholarPrefs(context),
+    private val chatDao: ChatDao? = null,
     private val llm: LlmClient = LlmClient(),
     private val json: Json = Json { ignoreUnknownKeys = true }
 ) {
+    // Injectable chat DAO seam (tests simulate persist failures); default = real.
+    private val chat: ChatDao = chatDao ?: db.chatDao()
+
     // ── Courses ──────────────────────────────────────────────────────────────
     fun observeCourses(): Flow<List<CourseEntity>> = db.courseDao().observeAll()
     fun observeCourse(id: Long): Flow<CourseEntity?> = db.courseDao().observeById(id)
@@ -70,15 +75,15 @@ class ScholarRepository(
     suspend fun addReviewItem(item: ReviewItemEntity) = db.reviewDao().upsert(item)
 
     // ── Chat ─────────────────────────────────────────────────────────────────
-    fun observeChat(): Flow<List<com.scholar.learning.data.model.ChatMessageEntity>> = db.chatDao().observeRecent()
+    fun observeChat(): Flow<List<com.scholar.learning.data.model.ChatMessageEntity>> = chat.observeRecent()
 
     suspend fun saveChatMessage(role: String, content: String, courseId: Long? = null, lessonId: Long? = null) {
-        db.chatDao().insert(
+        chat.insert(
             com.scholar.learning.data.model.ChatMessageEntity(
                 role = role, content = content, courseId = courseId, lessonId = lessonId
             )
         )
-        db.chatDao().prune()
+        chat.prune() // keep history bounded at the newest 200 rows
     }
 
     // ── Streak / XP ──────────────────────────────────────────────────────────

@@ -5,10 +5,13 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.scholar.learning.data.ScholarRepository
+import com.scholar.learning.data.db.ChatDao
 import com.scholar.learning.data.db.ScholarDatabase
 import com.scholar.learning.data.model.ChatMessageEntity
 import com.scholar.learning.ui.screens.aihelp.AiHelpViewModel
+import java.io.IOException
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -108,13 +111,42 @@ class AuditAiHelpViewModelTest {
         pumpLooper()
         // The user's question is persisted with no answer…
         assertEquals(1, vm.state.value.messages.size)
-        // …and no error/retry affordance: the user is stranded with an orphaned
-        // question they cannot resend (retry only exists on the error banner).
+        // …and the error affordance is set so a retry is possible.
         assertNotNull(
             "cancelled in-flight send leaves a persisted orphan user message with error == null — " +
                 "no retry affordance after process death mid-send",
             vm.state.value.error
         )
+    }
+
+    /**
+     * DISCRIMINATING regression for the persist-failure path: if persisting the
+     * user message fails (disk error / DB failure), the send must still leave the
+     * error affordance. Pre-fix this path was OUTSIDE the try — a persist failure
+     * killed the coroutine with no error state. This test FAILS on pre-fix code.
+     * (Note: db.close() can't be used here — Robolectric's in-memory Room
+     * silently accepts inserts after close; a broken DAO is deterministic.)
+     */
+    @Test
+    fun persistFailureStillLeavesErrorAffordance() {
+        val real = Room.inMemoryDatabaseBuilder(context, ScholarDatabase::class.java).build()
+        val failingChatDao = object : ChatDao {
+            override fun observeRecent(): Flow<List<ChatMessageEntity>> = real.chatDao().observeRecent()
+            override suspend fun insert(message: ChatMessageEntity): Long = throw IOException("disk full (test double)")
+            override suspend fun prune() = real.chatDao().prune()
+            override suspend fun clear() = real.chatDao().clear()
+        }
+        val brokenRepo = ScholarRepository(context, real, chatDao = failingChatDao)
+        val vm = AiHelpViewModel(brokenRepo, ai = { "should not be called" })
+        pumpLooper()
+        vm.onInputChange("persist will fail")
+        vm.send()
+        pumpLooper()
+        assertNotNull(
+            "persist failure must leave the error affordance (error == null)",
+            vm.state.value.error
+        )
+        assertEquals(false, vm.state.value.sending)
     }
 
     // ── (a) input abuse: oversized messages ───────────────────────────────────

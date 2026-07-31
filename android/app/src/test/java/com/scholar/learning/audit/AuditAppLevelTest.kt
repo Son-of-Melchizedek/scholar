@@ -2,6 +2,9 @@ package com.scholar.learning.audit
 
 import android.content.Context
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -10,10 +13,13 @@ import androidx.compose.ui.test.performClick
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.scholar.learning.ScholarApp
+import com.scholar.learning.ScholarAppTheme
 import com.scholar.learning.data.ScholarRepository
 import com.scholar.learning.data.db.ScholarDatabase
 import com.scholar.learning.data.prefs.ScholarPrefs
 import com.scholar.learning.resolveDarkMode
+import com.scholar.learning.ui.theme.DarkScholarPalette
+import com.scholar.learning.ui.theme.LightScholarPalette
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,6 +97,49 @@ class AuditAppLevelTest {
         runBlocking { prefs.setDarkMode("dark") }
         pumpLooper()
         compose.onNodeWithText("Home").assertExists()
+    }
+
+    /**
+     * VERIFICATION (claim 4, palette level): the derived dark mode must actually
+     * apply the dark palette — not just the boolean derivation. Composes
+     * ScholarAppTheme (the exact wrapper ScholarApp uses) and reads the resolved
+     * MaterialTheme background from inside its content.
+     */
+    @Test
+    fun darkPaletteActuallyAppliesWhenPrefsDark() {
+        val darkSnap = runBlocking { prefs.setDarkMode("dark"); prefs.current() }
+        val lightSnap = runBlocking { prefs.setDarkMode("light"); prefs.current() }
+        var snap by androidx.compose.runtime.mutableStateOf(darkSnap)
+        var capturedDark: androidx.compose.ui.graphics.Color? = null
+        var capturedLight: androidx.compose.ui.graphics.Color? = null
+
+        compose.setContent {
+            AuditTheme {
+                ScholarAppTheme(prefsSnapshot = snap) {
+                    if (snap.darkMode == "dark") {
+                        capturedDark = androidx.compose.material3.MaterialTheme.colorScheme.background
+                    } else {
+                        capturedLight = androidx.compose.material3.MaterialTheme.colorScheme.background
+                    }
+                }
+            }
+        }
+        pumpLooper()
+        assertEquals(
+            "dark prefs must apply DarkScholarPalette.background",
+            DarkScholarPalette.background, capturedDark
+        )
+
+        snap = lightSnap // recompose with light prefs
+        compose.waitForIdle()
+        assertEquals(
+            "light prefs must apply LightScholarPalette.background",
+            LightScholarPalette.background, capturedLight
+        )
+        org.junit.Assert.assertNotEquals(
+            "dark and light must produce different backgrounds",
+            capturedDark, capturedLight
+        )
     }
 
     /**

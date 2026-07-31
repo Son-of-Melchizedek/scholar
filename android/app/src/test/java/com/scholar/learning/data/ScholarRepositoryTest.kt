@@ -43,7 +43,7 @@ class ScholarRepositoryTest {
         db = Room.inMemoryDatabaseBuilder(context, ScholarDatabase::class.java).build()
         val prefs = ScholarPrefs(context)
         val llm = LlmClient(json = Json { ignoreUnknownKeys = true })
-        repo = ScholarRepository(context, db, prefs, llm)
+        repo = ScholarRepository(context, db, prefs = prefs, llm = llm)
         // Point prefs at the mock server before generating.
         runBlocking {
             prefs.setProviderSettings("custom", server.url("/").toString(), "sk-test", "mock-model")
