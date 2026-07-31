@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,11 +15,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -30,7 +29,8 @@ import com.scholar.learning.data.prefs.ScholarPrefs
 import com.scholar.learning.ui.components.GlassBottomNav
 import com.scholar.learning.ui.navigation.ScholarDestination
 import com.scholar.learning.ui.navigation.ScholarRoutes
-import com.scholar.learning.ui.screens.PlaceholderScreen
+import com.scholar.learning.ui.screens.aihelp.AiHelpScreen
+import com.scholar.learning.ui.screens.aihelp.AiHelpViewModel
 import com.scholar.learning.ui.screens.course.CourseDetailScreen
 import com.scholar.learning.ui.screens.course.CourseDetailViewModel
 import com.scholar.learning.ui.screens.courses.CoursesScreen
@@ -41,6 +41,8 @@ import com.scholar.learning.ui.screens.home.HomeScreen
 import com.scholar.learning.ui.screens.home.HomeViewModel
 import com.scholar.learning.ui.screens.lesson.LessonScreen
 import com.scholar.learning.ui.screens.lesson.LessonViewModel
+import com.scholar.learning.ui.screens.profile.ProfileScreen
+import com.scholar.learning.ui.screens.profile.ProfileViewModel
 import com.scholar.learning.ui.screens.review.ReviewScreen
 import com.scholar.learning.ui.screens.review.ReviewViewModel
 import com.scholar.learning.ui.theme.ScholarDimens
@@ -53,14 +55,7 @@ class MainActivity : ComponentActivity() {
         val repository = ScholarRepository(applicationContext)
         val prefs = ScholarPrefs(applicationContext)
         setContent {
-            ScholarTheme(darkMode = false) {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    ScholarApp(repository = repository, prefs = prefs)
-                }
-            }
+            ScholarApp(repository = repository, prefs = prefs)
         }
     }
 }
@@ -71,11 +66,21 @@ fun ScholarApp(
     prefs: ScholarPrefs,
     navController: NavHostController = rememberNavController()
 ) {
-    var darkMode by rememberSaveable { mutableStateOf(false) }
+    val prefsSnapshot by prefs.snapshot.collectAsStateWithLifecycle(initialValue = null)
+    val darkMode = when (prefsSnapshot?.darkMode) {
+        "dark" -> true
+        "light" -> false
+        else -> isSystemInDarkTheme()
+    }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    ScholarTheme(darkMode = darkMode) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background
+        ) {
+            Box(modifier = Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = ScholarDestination.Home.route,
@@ -104,10 +109,12 @@ fun ScholarApp(
                 )
             }
             composable(ScholarDestination.AiHelp.route) {
-                PlaceholderScreen(title = "AI Help", subtitle = "Chunk 10 — learning assistant chat")
+                val vm: AiHelpViewModel = viewModel(factory = AiHelpViewModel.factory(repository))
+                AiHelpScreen(viewModel = vm)
             }
             composable(ScholarDestination.Profile.route) {
-                PlaceholderScreen(title = "Profile", subtitle = "Chunk 11 — themes, provider settings, mode")
+                val vm: ProfileViewModel = viewModel(factory = ProfileViewModel.factory(prefs))
+                ProfileScreen(viewModel = vm)
             }
             composable(ScholarRoutes.REVIEW) {
                 val vm: ReviewViewModel = viewModel(factory = ReviewViewModel.factory(repository))
@@ -161,6 +168,8 @@ fun ScholarApp(
                     .windowInsetsPadding(WindowInsets.safeDrawing)
                     .padding(bottom = ScholarDimens.space2)
             )
+            }
         }
     }
+}
 }
