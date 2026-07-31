@@ -39,6 +39,8 @@ import com.scholar.learning.ui.screens.create.CreateCourseScreen
 import com.scholar.learning.ui.screens.create.CreateCourseViewModel
 import com.scholar.learning.ui.screens.home.HomeScreen
 import com.scholar.learning.ui.screens.home.HomeViewModel
+import com.scholar.learning.ui.screens.lesson.LessonScreen
+import com.scholar.learning.ui.screens.lesson.LessonViewModel
 import com.scholar.learning.ui.theme.ScholarDimens
 import com.scholar.learning.ui.theme.ScholarTheme
 
@@ -117,8 +119,23 @@ fun ScholarApp(
                     onOpenLesson = { cid, lid -> navController.navigate(ScholarRoutes.lesson(cid, lid)) }
                 )
             }
-            composable(ScholarRoutes.LESSON) {
-                PlaceholderScreen(title = "Lesson", subtitle = "Chunk 8 — lesson blocks + AI actions")
+            composable(
+                route = ScholarRoutes.LESSON,
+                arguments = listOf(
+                    androidx.navigation.navArgument("courseId") { type = androidx.navigation.NavType.LongType },
+                    androidx.navigation.navArgument("lessonId") { type = androidx.navigation.NavType.LongType }
+                )
+            ) { entry ->
+                val courseId = entry.arguments?.getLong("courseId") ?: 0L
+                val lessonId = entry.arguments?.getLong("lessonId") ?: 0L
+                val vm: LessonViewModel = viewModel(factory = LessonViewModel.factory(repository, courseId, lessonId))
+                LessonScreen(
+                    viewModel = vm,
+                    onBack = { navController.popBackStack() },
+                    onNext = {
+                        navController.popBackStack(ScholarRoutes.course(courseId), inclusive = false)
+                    }
+                )
             }
         }
 
