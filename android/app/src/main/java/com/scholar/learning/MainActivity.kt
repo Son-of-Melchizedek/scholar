@@ -1,5 +1,6 @@
 package com.scholar.learning
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -52,11 +53,38 @@ import com.scholar.learning.ui.theme.atmosphereFor
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Debug-only: catch crashes and show the stack trace on screen (no adb needed).
+        // Skipped under Robolectric: the handler would killProcess the test JVM.
+        val isDebuggable = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        val underRobolectric = Build.FINGERPRINT.startsWith("robolectric")
+        if (isDebuggable && !underRobolectric) {
+            Thread.setDefaultUncaughtExceptionHandler { _, throwable ->
+                try {
+                    openFileOutput("crash.txt", MODE_PRIVATE).use {
+                        it.write(android.util.Log.getStackTraceString(throwable).toByteArray())
+                    }
+                } catch (_: Exception) {
+                }
+                try {
+                    runOnUiThread { CrashDisplayActivity.show(this) }
+                } catch (_: Exception) {
+                }
+                android.os.Process.killProcess(android.os.Process.myPid())
+            }
+        }
         enableEdgeToEdge()
         val repository = ScholarRepository(applicationContext)
         val prefs = ScholarPrefs(applicationContext)
         setContent {
-            ScholarApp(repository = repository, prefs = prefs)
+            // Explicitly provide the lifecycle owner: activity-compose <1.9.1 only
+            // provides the legacy ui.platform local, and collectAsStateWithLifecycle
+            // reads the lifecycle.compose one — a real-device crash that Robolectric
+            // tests masked (they provided the local manually in their test themes).
+            androidx.compose.runtime.CompositionLocalProvider(
+                androidx.lifecycle.compose.LocalLifecycleOwner provides this
+            ) {
+                ScholarApp(repository = repository, prefs = prefs)
+            }
         }
     }
 }
