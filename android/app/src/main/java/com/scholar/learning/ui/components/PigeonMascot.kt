@@ -38,17 +38,19 @@ import com.scholar.learning.ui.theme.ScholarThemeTokens
 
 enum class PigeonState { IDLE, CELEBRATE, THINKING, WAVE, SLEEP }
 
-// Golden pigeon palette
-private val FeatherMain = Color(0xFFF5C84C)
-private val FeatherLight = Color(0xFFFBE29B)
-private val FeatherShade = Color(0xFFD9A437)
-private val WingShade = Color(0xFFC8922E)
-private val BeakOrange = Color(0xFFF28C28)
-private val EyeDark = Color(0xFF241F2E)
+// Golden pigeon palette — soft, warm, kawaii
+private val FeatherMain = Color(0xFFF7CE5B)
+private val FeatherLight = Color(0xFFFFEBA6)
+private val FeatherShade = Color(0xFFE0AE43)
+private val WingShade = Color(0xFFD3A03A)
+private val BeakOrange = Color(0xFFF58F3B)
+private val EyeDark = Color(0xFF2B2333)
 private val EyeWhite = Color(0xFFFFFFFF)
-private val BadgeViolet = Color(0xFF7657F6)
+private val BadgeViolet = Color(0xFF7C5CF6)
 private val SparkleGold = Color(0xFFFFD966)
-private val FootOrange = Color(0xFFE07B2A)
+private val FootOrange = Color(0xFFE08A3C)
+private val BlushPink = Color(0xFFFFA3B8)
+private val BellyCream = Color(0xFFFFF3D6)
 
 @Composable
 fun PigeonMascot(
@@ -188,6 +190,8 @@ internal fun DrawScope.drawPigeon(
                 head(w, h)
                 // Eyes
                 eyes(w, h, open = eyeOpen, state = state)
+                // Rosy cheeks
+                blush(w, h)
                 // Beak
                 beak(w, h, open = if (state == PigeonState.CELEBRATE) 0.6f else 0f)
             }
@@ -225,17 +229,23 @@ private fun DrawScope.tail(w: Float, h: Float) {
 }
 
 private fun DrawScope.body(w: Float, h: Float) {
-    // Main rounded body (pigeon plumpness)
+    // Plump rounded body
     drawOval(
         color = FeatherMain,
-        topLeft = Offset(-w * 0.30f, -h * 0.10f),
-        size = Size(w * 0.62f, h * 0.46f)
+        topLeft = Offset(-w * 0.34f, -h * 0.08f),
+        size = Size(w * 0.68f, h * 0.46f)
+    )
+    // Cream belly patch (kawaii)
+    drawOval(
+        color = BellyCream.copy(alpha = 0.9f),
+        topLeft = Offset(-w * 0.24f, h * 0.00f),
+        size = Size(w * 0.46f, h * 0.24f)
     )
     // Chest highlight
     drawOval(
         color = FeatherLight.copy(alpha = 0.85f),
-        topLeft = Offset(-w * 0.22f, -h * 0.02f),
-        size = Size(w * 0.34f, h * 0.22f)
+        topLeft = Offset(-w * 0.16f, -h * 0.04f),
+        size = Size(w * 0.26f, h * 0.16f)
     )
 }
 
@@ -265,35 +275,37 @@ private fun DrawScope.wing(w: Float, h: Float, wave: Float) {
 }
 
 private fun DrawScope.head(w: Float, h: Float) {
+    // BIG round head (kawaii proportions — head ≈ body width)
     drawCircle(
         color = FeatherMain,
-        radius = w * 0.17f,
-        center = Offset(w * 0.04f, -h * 0.22f)
+        radius = w * 0.235f,
+        center = Offset(w * 0.05f, -h * 0.24f)
     )
     // Head top highlight
     drawCircle(
         color = FeatherLight.copy(alpha = 0.8f),
-        radius = w * 0.10f,
-        center = Offset(w * 0.00f, -h * 0.26f)
+        radius = w * 0.13f,
+        center = Offset(w * 0.01f, -h * 0.31f)
     )
 }
 
 private fun DrawScope.eyes(w: Float, h: Float, open: Float, state: PigeonState) {
-    val eyeL = Offset(-w * 0.02f, -h * 0.24f)
-    val eyeR = Offset(w * 0.11f, -h * 0.24f)
+    val eyeL = Offset(-w * 0.03f, -h * 0.235f)
+    val eyeR = Offset(w * 0.11f, -h * 0.235f)
     listOf(eyeL, eyeR).forEach { c ->
         if (open > 0.5f) {
-            // Warm open eye: white + dark pupil + highlight
-            drawCircle(EyeWhite, radius = w * 0.052f, center = c)
-            drawCircle(EyeDark, radius = w * 0.028f, center = c + Offset(w * 0.006f, h * 0.002f))
-            drawCircle(Color.White, radius = w * 0.010f, center = c + Offset(-w * 0.008f, -h * 0.010f))
+            // BIG kawaii eye: white + large pupil + double sparkle
+            drawCircle(EyeWhite, radius = w * 0.068f, center = c)
+            drawCircle(EyeDark, radius = w * 0.040f, center = c + Offset(w * 0.005f, h * 0.004f))
+            drawCircle(Color.White, radius = w * 0.014f, center = c + Offset(-w * 0.012f, -h * 0.012f))
+            drawCircle(Color.White, radius = w * 0.007f, center = c + Offset(w * 0.014f, h * 0.012f))
         } else {
-            // Closed: gentle line
+            // Closed: gentle happy arc
             drawLine(
                 color = EyeDark,
-                start = c + Offset(-w * 0.030f, 0f),
-                end = c + Offset(w * 0.030f, h * 0.004f),
-                strokeWidth = w * 0.018f,
+                start = c + Offset(-w * 0.034f, 0f),
+                end = c + Offset(w * 0.034f, h * 0.004f),
+                strokeWidth = w * 0.016f,
                 cap = StrokeCap.Round
             )
         }
@@ -303,28 +315,42 @@ private fun DrawScope.eyes(w: Float, h: Float, open: Float, state: PigeonState) 
         listOf(eyeL, eyeR).forEach { c ->
             drawLine(
                 color = EyeDark,
-                start = c + Offset(-w * 0.030f, 0f),
-                end = c + Offset(w * 0.030f, h * 0.004f),
-                strokeWidth = w * 0.018f,
+                start = c + Offset(-w * 0.034f, 0f),
+                end = c + Offset(w * 0.034f, h * 0.004f),
+                strokeWidth = w * 0.016f,
                 cap = StrokeCap.Round
             )
         }
     }
 }
 
+/** Rosy cheeks — the kawaii signature. */
+private fun DrawScope.blush(w: Float, h: Float) {
+    drawCircle(
+        color = BlushPink.copy(alpha = 0.5f),
+        radius = w * 0.032f,
+        center = Offset(-w * 0.115f, -h * 0.195f)
+    )
+    drawCircle(
+        color = BlushPink.copy(alpha = 0.5f),
+        radius = w * 0.032f,
+        center = Offset(w * 0.195f, -h * 0.195f)
+    )
+}
+
 private fun DrawScope.beak(w: Float, h: Float, open: Float) {
+    // Tiny rounded beak, centered low on the face
     val beakPath = Path().apply {
-        moveTo(w * 0.115f, -h * 0.21f)
-        lineTo(w * 0.21f, -h * 0.185f + open * h * 0.015f)
-        lineTo(w * 0.115f, -h * 0.16f + open * h * 0.015f)
+        moveTo(w * 0.10f, -h * 0.185f)
+        cubicTo(w * 0.155f, -h * 0.19f + open * h * 0.012f, w * 0.175f, -h * 0.17f + open * h * 0.012f, w * 0.10f, -h * 0.15f + open * h * 0.012f)
         close()
     }
     drawPath(beakPath, color = BeakOrange)
     // Beak nostril line
     drawLine(
-        color = BeakOrange.copy(alpha = 0.6f),
-        start = Offset(w * 0.13f, -h * 0.192f),
-        end = Offset(w * 0.17f, -h * 0.186f),
+        color = FeatherShade,
+        start = Offset(w * 0.115f, -h * 0.178f),
+        end = Offset(w * 0.15f, -h * 0.174f),
         strokeWidth = w * 0.010f,
         cap = StrokeCap.Round
     )

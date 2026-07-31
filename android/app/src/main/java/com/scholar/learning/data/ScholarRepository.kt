@@ -141,6 +141,28 @@ class ScholarRepository(
         )
     }
 
+    /** Token-level SSE stream for AI Help chat (the askAi path, streamed). */
+    suspend fun streamChatAnswer(question: String, courseTitle: String): Flow<String> {
+        val settings = prefs.current()
+        val preset = ProviderPresets.byId(settings.provider).copy(
+            baseUrl = settings.baseUrl.ifBlank { ProviderPresets.byId(settings.provider).baseUrl }
+        )
+        val contextHeader = buildString {
+            append("Course: $courseTitle")
+            append("\n")
+        }
+        return llm.stream(
+            preset = preset,
+            apiKey = settings.apiKey,
+            configuredModel = settings.model,
+            messages = listOf(
+                ChatMessageDto("system", AI_HELPER_SYSTEM),
+                ChatMessageDto("user", contextHeader + question)
+            ),
+            temperature = settings.temperature / 100.0
+        )
+    }
+
     // ── Course generation ────────────────────────────────────────────────────
 
     /**

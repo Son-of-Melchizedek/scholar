@@ -1,10 +1,12 @@
 package com.scholar.learning
 
+import android.app.Activity
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,11 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -46,6 +54,7 @@ import com.scholar.learning.ui.screens.profile.ProfileScreen
 import com.scholar.learning.ui.screens.profile.ProfileViewModel
 import com.scholar.learning.ui.screens.review.ReviewScreen
 import com.scholar.learning.ui.screens.review.ReviewViewModel
+import com.scholar.learning.ui.theme.ScholarAtmosphere
 import com.scholar.learning.ui.theme.ScholarDimens
 import com.scholar.learning.ui.theme.ScholarTheme
 import com.scholar.learning.ui.theme.atmosphereFor
@@ -76,13 +85,11 @@ class MainActivity : ComponentActivity() {
         val repository = ScholarRepository(applicationContext)
         val prefs = ScholarPrefs(applicationContext)
         setContent {
-            // Explicitly provide the lifecycle owner: activity-compose <1.9.1 only
-            // provides the legacy ui.platform local, and collectAsStateWithLifecycle
-            // reads the lifecycle.compose one — a real-device crash that Robolectric
-            // tests masked (they provided the local manually in their test themes).
-            androidx.compose.runtime.CompositionLocalProvider(
-                androidx.lifecycle.compose.LocalLifecycleOwner provides this
-            ) {
+            // Belt AND suspenders: the activity IS the lifecycle owner by
+            // construction. ScholarAppTheme also tries via view.context (for
+            // non-activity entry points), but under test harnesses the view
+            // context can be wrapped — `this` never is.
+            CompositionLocalProvider(LocalLifecycleOwner provides this) {
                 ScholarApp(repository = repository, prefs = prefs)
             }
         }
@@ -109,12 +116,55 @@ internal fun ScholarAppTheme(
     val darkMode = resolveDarkMode(prefsSnapshot?.darkMode, isSystemInDarkTheme())
     val atmosphere = atmosphereFor(prefsSnapshot?.theme ?: "aurora")
     val reducedMotion = prefsSnapshot?.reducedMotion == true
+    // The app root is the ONE place that must provide the lifecycle owner:
+    // activity-compose <1.9.1 only provides the legacy ui.platform local, and
+    // collectAsStateWithLifecycle reads androidx.lifecycle.compose's — absent
+    // it crashes on the first frame (the device instant-crash we shipped once).
+    val view = LocalView.current
+    val lifecycleOwner = view.context as? LifecycleOwner
+    if (lifecycleOwner != null) {
+        CompositionLocalProvider(LocalLifecycleOwner provides lifecycleOwner) {
+            ScholarAppThemeContent(darkMode, atmosphere, reducedMotion, content)
+        }
+    } else {
+        ScholarAppThemeContent(darkMode, atmosphere, reducedMotion, content)
+    }
+}
+
+@Composable
+private fun ScholarAppThemeContent(
+    darkMode: Boolean,
+    atmosphere: ScholarAtmosphere,
+    reducedMotion: Boolean,
+    content: @Composable () -> Unit
+) {
     ScholarTheme(darkMode = darkMode, atmosphere = atmosphere, reducedMotion = reducedMotion) {
-        Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+        // Paint the atmosphere gradient FULL-BLEED (behind the transparent system
+        // bars): screens draw their own content washes, but the strip behind the
+        // status/nav bars used to show the flat Surface color — the "white bar"
+        // over the streak card and the bottom menu. The gradient makes the bars
+        // area seamless with the content.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(atmosphere.gradientStart, atmosphere.gradientEnd)
+                    )
+                )
         ) {
             content()
+        }
+        // System-bar icon contrast follows the theme (light bars in light mode).
+        val view = LocalView.current
+        if (!view.isInEditMode) {
+            SideEffect {
+                val window = (view.context as Activity).window
+                WindowCompat.getInsetsController(window, view).apply {
+                    isAppearanceLightStatusBars = !darkMode
+                    isAppearanceLightNavigationBars = !darkMode
+                }
+            }
         }
     }
 }
@@ -156,7 +206,8 @@ fun ScholarApp(
                 val vm: CreateCourseViewModel = viewModel(factory = CreateCourseViewModel.factory(repository))
                 CreateCourseScreen(
                     viewModel = vm,
-                    onGenerated = { id -> navController.navigate(ScholarRoutes.course(id)) }
+                    onGenerated = { id -> navController.navigate(ScholarRoutes.course(id)) },
+                    onOpenSettings = { navController.navigate(ScholarDestination.Profile.route) }
                 )
             }
             composable(ScholarDestination.AiHelp.route) {

@@ -43,8 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scholar.learning.data.model.ChatMessageEntity
@@ -66,8 +69,9 @@ fun AiHelpScreen(viewModel: AiHelpViewModel, reducedMotion: Boolean = false) {
     val palette = ScholarThemeTokens.palette
     val listState = rememberLazyListState()
 
-    // Keep the newest message visible after send/reply (chat convention).
-    LaunchedEffect(state.messages.size) {
+    // Keep the newest message visible after send/reply (chat convention);
+    // also follow the streamed draft so the answer stays on screen.
+    LaunchedEffect(state.messages.size, state.assistantDraft.length) {
         if (state.messages.isNotEmpty()) {
             listState.animateScrollToItem(state.messages.lastIndex)
         }
@@ -118,7 +122,11 @@ fun AiHelpScreen(viewModel: AiHelpViewModel, reducedMotion: Boolean = false) {
                     ChatBubble(message)
                 }
                 if (state.sending) {
-                    item { ThinkingBubble() }
+                    if (state.assistantDraft.isNotEmpty()) {
+                        item(key = "draft") { DraftBubble(state.assistantDraft) }
+                    } else {
+                        item { ThinkingBubble() }
+                    }
                 }
             }
         }
@@ -294,6 +302,38 @@ private fun ThinkingBubble() {
                 .padding(horizontal = ScholarDimens.space3, vertical = ScholarDimens.space2)
         ) {
             Text("Thinking…", style = ScholarType.caption, color = palette.textSecondary)
+        }
+    }
+}
+
+/** Live assistant reply while tokens stream in (same visuals as ChatBubble). */
+@Composable
+private fun DraftBubble(text: String) {
+    val palette = ScholarThemeTokens.palette
+    val shape = RoundedCornerShape(
+        topStart = ScholarDimens.radiusCard,
+        topEnd = ScholarDimens.radiusCard,
+        bottomStart = ScholarDimens.radiusSmall,
+        bottomEnd = ScholarDimens.radiusCard
+    )
+    Row(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = 320.dp)
+                .clip(shape)
+                .background(palette.surfaceSolid)
+                .border(1.dp, palette.border, shape)
+                .padding(horizontal = ScholarDimens.space3, vertical = ScholarDimens.space2)
+        ) {
+            Text(
+                text = buildAnnotatedString {
+                    append(text)
+                    // Blinking caret while streaming
+                    withStyle(SpanStyle(color = palette.primary)) { append("▌") }
+                },
+                style = ScholarType.bodySmall,
+                color = palette.onBackground
+            )
         }
     }
 }

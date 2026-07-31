@@ -5,7 +5,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /** Five-destination nav (§8): Home · Courses · Create · AI Help · Profile */
@@ -18,7 +18,7 @@ enum class ScholarDestination(
     Courses("courses", "Courses", Icons.Filled.MenuBook),
     Create("create", "Create", Icons.Filled.Add),
     AiHelp("ai_help", "AI Help", Icons.Filled.AutoAwesome),
-    Profile("profile", "Profile", Icons.Filled.Person);
+    Profile("profile", "Settings", Icons.Filled.Settings);
 
     companion object {
         val topLevel = entries.toList()

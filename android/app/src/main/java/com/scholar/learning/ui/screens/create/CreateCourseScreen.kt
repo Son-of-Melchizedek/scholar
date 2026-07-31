@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -34,6 +35,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.scholar.learning.ui.components.GlassSurface
@@ -58,7 +60,8 @@ private val STYLES = listOf(
 @Composable
 fun CreateCourseScreen(
     viewModel: CreateCourseViewModel,
-    onGenerated: (Long) -> Unit
+    onGenerated: (Long) -> Unit,
+    onOpenSettings: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val palette = ScholarThemeTokens.palette
@@ -67,7 +70,8 @@ fun CreateCourseScreen(
         GeneratingState(
             stage = state.generationStage,
             error = state.error,
-            onRetry = { viewModel.generate(onGenerated) }
+            onRetry = { viewModel.generate(onGenerated) },
+            onOpenSettings = onOpenSettings
         )
         return
     }
@@ -309,7 +313,7 @@ private fun MultiChoiceStep(options: List<String>, selected: Set<String>, onTogg
 // ─── Generation state (§11) ─────────────────────────────────────────────────
 
 @Composable
-private fun GeneratingState(stage: String, error: String?, onRetry: () -> Unit) {
+private fun GeneratingState(stage: String, error: String?, onRetry: () -> Unit, onOpenSettings: () -> Unit) {
     val palette = ScholarThemeTokens.palette
     Column(
         modifier = Modifier
@@ -329,12 +333,17 @@ private fun GeneratingState(stage: String, error: String?, onRetry: () -> Unit) 
         Text(
             if (error != null) error else stage,
             style = ScholarType.body,
-            color = palette.textSecondary
+            color = palette.textSecondary,
+            textAlign = TextAlign.Center
         )
         if (error != null) {
             Spacer(Modifier.height(ScholarDimens.space4))
             Button(onClick = onRetry, shape = RoundedCornerShape(ScholarDimens.radiusSmall)) {
                 Text("Try Again")
+            }
+            Spacer(Modifier.height(ScholarDimens.space2))
+            TextButton(onClick = onOpenSettings) {
+                Text("Open Settings — check your AI provider", color = palette.primary)
             }
         }
     }

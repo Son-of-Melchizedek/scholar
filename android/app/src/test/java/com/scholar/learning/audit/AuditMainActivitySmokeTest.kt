@@ -2,6 +2,8 @@ package com.scholar.learning.audit
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.scholar.learning.MainActivity
 import org.junit.Rule
@@ -42,5 +44,27 @@ class AuditMainActivitySmokeTest {
         // Bottom nav shell rendered (stable node — greeting text depends on
         // DataStore state leaked from other tests in the same JVM).
         compose.onNodeWithContentDescription("Home").assertExists()
+    }
+
+    @Test
+    fun settingsTabNavigatesToSettingsScreen() {
+        compose.waitForIdle()
+        val deadline = System.currentTimeMillis() + 8_000
+        while (System.currentTimeMillis() < deadline) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        // The Settings tab must exist and navigate to the settings screen
+        // (the user-facing complaint: "can't find or access the settings menu").
+        compose.onNodeWithContentDescription("Settings").assertExists()
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.waitForIdle()
+        val d2 = System.currentTimeMillis() + 8_000
+        while (System.currentTimeMillis() < d2) {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+            Thread.sleep(20)
+        }
+        // ProfileScreen's provider section header is rendered.
+        compose.onNodeWithText("Model provider").assertExists()
     }
 }
