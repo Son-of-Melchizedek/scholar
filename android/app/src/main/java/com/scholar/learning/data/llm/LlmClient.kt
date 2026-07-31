@@ -51,8 +51,11 @@ class LlmClient(
     private fun authHeader(apiKey: String): String =
         if (apiKey.isBlank()) "" else "Bearer $apiKey"
 
-    private fun resolveModel(preset: ProviderPreset, configuredModel: String): String =
-        configuredModel.ifBlank { preset.defaultModel }
+    private fun resolveModel(preset: ProviderPreset, configuredModel: String): String {
+        val model = configuredModel.ifBlank { preset.defaultModel }
+        if (model.isBlank()) throw IOException("Model is not configured — set one in Settings")
+        return model
+    }
 
     /** Non-streaming completion. */
     suspend fun complete(

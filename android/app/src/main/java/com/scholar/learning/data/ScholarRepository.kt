@@ -119,24 +119,27 @@ class ScholarRepository(
             totalLessons = totalLessons,
             estimatedMinutes = course.estimatedMinutes
         )
-        val courseId = db.courseDao().upsert(entity)
-
-        val lessons = mutableListOf<LessonEntity>()
-        course.modules.forEachIndexed { moduleIdx, module ->
-            module.lessons.forEachIndexed { lessonIdx, lesson ->
-                lessons += LessonEntity(
-                    courseId = courseId,
-                    moduleIndex = moduleIdx,
-                    lessonIndex = lessonIdx,
-                    title = lesson.title,
-                    type = parseNodeType(lesson.type),
-                    state = if (moduleIdx == 0 && lessonIdx == 0) NodeState.CURRENT else NodeState.LOCKED,
-                    objective = lesson.objective,
-                    contentJson = json.encodeToString(lesson.blocks.ifEmpty { defaultBlocks(lesson) })
-                )
+        // Atomic: course + lessons persist or nothing does (no orphan courses).
+        val courseId = androidx.room.withTransaction(db) {
+            val id = db.courseDao().upsert(entity)
+            val lessons = mutableListOf<LessonEntity>()
+            course.modules.forEachIndexed { moduleIdx, module ->
+                module.lessons.forEachIndexed { lessonIdx, lesson ->
+                    lessons += LessonEntity(
+                        courseId = id,
+                        moduleIndex = moduleIdx,
+                        lessonIndex = lessonIdx,
+                        title = lesson.title,
+                        type = parseNodeType(lesson.type),
+                        state = if (moduleIdx == 0 && lessonIdx == 0) NodeState.CURRENT else NodeState.LOCKED,
+                        objective = lesson.objective,
+                        contentJson = json.encodeToString(lesson.blocks.ifEmpty { defaultBlocks(lesson) })
+                    )
+                }
             }
+            db.lessonDao().insertAll(lessons)
+            id
         }
-        db.lessonDao().insertAll(lessons)
         return entity.copy(id = courseId)
     }
 
