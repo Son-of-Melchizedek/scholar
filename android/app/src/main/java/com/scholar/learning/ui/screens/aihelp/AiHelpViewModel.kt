@@ -16,7 +16,8 @@ data class AiHelpUiState(
     val messages: List<ChatMessageEntity> = emptyList(),
     val input: String = "",
     val sending: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val loading: Boolean = true
 )
 
 /**
@@ -26,7 +27,7 @@ data class AiHelpUiState(
  */
 class AiHelpViewModel(
     private val repository: ScholarRepository,
-    private val ai: suspend (String) -> String = { q -> repository.askAi(q, "General") }
+    private val ai: suspend (String) -> String = { q -> repository.askAi(q, GENERAL_CHAT_COURSE) }
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AiHelpUiState())
@@ -37,12 +38,19 @@ class AiHelpViewModel(
     init {
         viewModelScope.launch {
             repository.observeChat().collect { messages ->
-                _state.update { it.copy(messages = messages) }
+                // DAO returns newest-200 oldest→newest; display as-is.
+                _state.update {
+                    it.copy(messages = messages, loading = false)
+                }
             }
         }
     }
 
-    fun onInputChange(text: String) = _state.update { it.copy(input = text) }
+    /** Oversized input is rejected outright (not truncated) so a paste can't slip past the cap. */
+    fun onInputChange(text: String) {
+        if (text.length > MAX_INPUT_CHARS) return
+        _state.update { it.copy(input = text) }
+    }
 
     fun send(text: String = _state.value.input) {
         val question = text.trim()
@@ -50,16 +58,20 @@ class AiHelpViewModel(
         lastQuestion = question
         _state.update { it.copy(input = "", sending = true, error = null) }
         viewModelScope.launch {
-            repository.saveChatMessage("user", question)
+            // Whole body inside try: a cancellation mid-persist must still leave
+            // the error affordance (process-death audit test).
             try {
+                repository.saveChatMessage("user", question)
                 val answer = ai(question)
                 repository.saveChatMessage("assistant", answer)
                 _state.update { it.copy(sending = false) }
-            } catch (t: Throwable) {
+            } catch (e: Exception) {
+                // The user message is already persisted; retry reuses it rather
+                // than duplicating it.
                 _state.update {
                     it.copy(
                         sending = false,
-                        error = t.message ?: "The assistant is unavailable right now."
+                        error = e.message ?: "The assistant is unavailable right now."
                     )
                 }
             }
@@ -68,12 +80,30 @@ class AiHelpViewModel(
 
     fun retry() {
         val question = lastQuestion
-        if (question.isNotBlank() && !_state.value.sending) send(question)
+        if (question.isBlank() || _state.value.sending) return
+        _state.update { it.copy(sending = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val answer = ai(question)
+                repository.saveChatMessage("assistant", answer)
+                _state.update { it.copy(sending = false) }
+            } catch (e: Exception) {
+                _state.update {
+                    it.copy(
+                        sending = false,
+                        error = e.message ?: "The assistant is unavailable right now."
+                    )
+                }
+            }
+        }
     }
 
     fun dismissError() = _state.update { it.copy(error = null) }
 
     companion object {
+        const val MAX_INPUT_CHARS = 2000
+        const val GENERAL_CHAT_COURSE = "General"
+
         fun factory(repository: ScholarRepository): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer { AiHelpViewModel(repository) }

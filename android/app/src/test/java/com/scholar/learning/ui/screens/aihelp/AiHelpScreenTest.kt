@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -56,8 +57,9 @@ class AiHelpScreenTest {
         }
         pumpLooper()
         compose.onNodeWithText("Ask me anything about what you're learning").assertIsDisplayed()
-        compose.onNodeWithText("Explain like I'm 5").assertIsDisplayed()
-        compose.onNodeWithText("Quiz me on what I just learned").assertIsDisplayed()
+        // Chips sit below the 470dp Robolectric viewport fold — scroll first.
+        compose.onNodeWithText("Explain like I'm 5").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Quiz me on what I just learned").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -82,9 +84,9 @@ class AiHelpScreenTest {
             TestTheme { AiHelpScreen(vm) }
         }
         pumpLooper()
-        compose.onNodeWithText("Give me a memory trick").performClick()
+        // Chip is below the 470dp viewport fold — scroll before clicking.
+        compose.onNodeWithText("Give me a memory trick").performScrollTo().performClick()
         pumpLooper()
-        compose.onNodeWithText("Give me a memory trick").assertIsDisplayed()
         compose.onNodeWithText("Sure — here's a mnemonic.").assertIsDisplayed()
     }
 

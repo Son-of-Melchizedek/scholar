@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -46,6 +48,7 @@ import com.scholar.learning.data.llm.ProviderPresets
 import com.scholar.learning.ui.components.GlassSurface
 import com.scholar.learning.ui.components.PigeonMascot
 import com.scholar.learning.ui.components.PigeonState
+import com.scholar.learning.ui.components.ScholarCard
 import com.scholar.learning.ui.theme.ScholarDimens
 import com.scholar.learning.ui.theme.ScholarThemeTokens
 import com.scholar.learning.ui.theme.ScholarType
@@ -84,7 +87,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                     .padding(ScholarDimens.space5),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                PigeonMascot(state = PigeonState.WAVE, sizeDp = 84)
+                PigeonMascot(state = PigeonState.WAVE, sizeDp = 84, reducedMotion = state.prefs.reducedMotion)
                 Spacer(Modifier.height(ScholarDimens.space3))
                 OutlinedTextField(
                     value = state.prefs.profileName,
@@ -115,7 +118,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
 
         // Appearance
         SectionTitle("Appearance")
-        SettingCard {
+        ScholarCard {
             Column(Modifier.padding(ScholarDimens.space4)) {
                 Text("Theme", style = ScholarType.metadata, color = palette.textSecondary)
                 Spacer(Modifier.height(ScholarDimens.space2))
@@ -154,7 +157,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
 
         // Provider
         SectionTitle("AI Provider")
-        SettingCard {
+        ScholarCard {
             Column(Modifier.padding(ScholarDimens.space4)) {
                 Text("Model provider", style = ScholarType.metadata, color = palette.textSecondary)
                 Spacer(Modifier.height(ScholarDimens.space2))
@@ -162,7 +165,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                     ProviderPresets.all.forEach { preset ->
                         ChoiceChip(
                             label = preset.label,
-                            selected = state.prefs.provider == preset.id,
+                            selected = state.selectedProvider == preset.id,
                             onClick = { viewModel.selectProvider(preset.id) },
                             modifier = Modifier.testTag("provider-${preset.id}")
                         )
@@ -176,7 +179,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                 )
                 Spacer(Modifier.height(ScholarDimens.space3))
 
-                if (state.prefs.provider == "custom" || state.prefs.provider == "ollama") {
+                if (state.selectedProvider == "custom" || state.selectedProvider == "ollama") {
                     LabeledField(
                         label = "Base URL",
                         value = state.baseUrl,
@@ -254,7 +257,7 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
 
         // Learning
         SectionTitle("Learning")
-        SettingCard {
+        ScholarCard {
             Column(Modifier.padding(ScholarDimens.space4)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -263,8 +266,8 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                         color = palette.onBackground,
                         modifier = Modifier.weight(1f)
                     )
-                    StepperButton(Icons.Filled.Remove, "goal-minus") {
-                        viewModel.setDailyGoal(state.prefs.dailyGoal - 1)
+                    StepperButton(Icons.Filled.Remove, "goal-minus", "Decrease daily goal") {
+                        viewModel.setDailyGoalDelta(-1)
                     }
                     Text(
                         "${state.prefs.dailyGoal} lessons",
@@ -274,8 +277,8 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                             .padding(horizontal = ScholarDimens.space3)
                             .testTag("daily-goal-value")
                     )
-                    StepperButton(Icons.Filled.Add, "goal-plus") {
-                        viewModel.setDailyGoal(state.prefs.dailyGoal + 1)
+                    StepperButton(Icons.Filled.Add, "goal-plus", "Increase daily goal") {
+                        viewModel.setDailyGoalDelta(+1)
                     }
                 }
                 Spacer(Modifier.height(ScholarDimens.space3))
@@ -291,7 +294,9 @@ fun ProfileScreen(viewModel: ProfileViewModel) {
                     Switch(
                         checked = state.prefs.reducedMotion,
                         onCheckedChange = { viewModel.toggleReducedMotion() },
-                        modifier = Modifier.testTag("reduced-motion"),
+                        modifier = Modifier
+                            .testTag("reduced-motion")
+                            .semantics { contentDescription = "Reduced motion" },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = palette.onPrimary,
                             checkedTrackColor = palette.primary,
@@ -315,18 +320,6 @@ private fun SectionTitle(text: String) {
         color = ScholarThemeTokens.palette.onBackground,
         modifier = Modifier.padding(bottom = ScholarDimens.space2)
     )
-}
-
-@Composable
-private fun SettingCard(content: @Composable () -> Unit) {
-    val palette = ScholarThemeTokens.palette
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(ScholarDimens.radiusCard))
-            .background(palette.surfaceSolid)
-            .border(1.dp, palette.border, RoundedCornerShape(ScholarDimens.radiusCard))
-    ) { content() }
 }
 
 @Composable
@@ -401,16 +394,21 @@ private fun LabeledField(
 }
 
 @Composable
-private fun StepperButton(icon: androidx.compose.ui.graphics.vector.ImageVector, tag: String, onClick: () -> Unit) {
+private fun StepperButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    tag: String,
+    description: String,
+    onClick: () -> Unit
+) {
     val palette = ScholarThemeTokens.palette
     IconButton(
         onClick = onClick,
         modifier = Modifier
             .testTag(tag)
-            .size(36.dp)
+            .size(ScholarDimens.touchTarget)
             .clip(CircleShape)
             .background(palette.backgroundAlt)
     ) {
-        Icon(icon, contentDescription = null, tint = palette.primary)
+        Icon(icon, contentDescription = description, tint = palette.primary)
     }
 }

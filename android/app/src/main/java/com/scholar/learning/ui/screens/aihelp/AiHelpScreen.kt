@@ -12,16 +12,20 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -32,6 +36,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,9 +61,17 @@ private val SUGGESTIONS = listOf(
 )
 
 @Composable
-fun AiHelpScreen(viewModel: AiHelpViewModel) {
+fun AiHelpScreen(viewModel: AiHelpViewModel, reducedMotion: Boolean = false) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val palette = ScholarThemeTokens.palette
+    val listState = rememberLazyListState()
+
+    // Keep the newest message visible after send/reply (chat convention).
+    LaunchedEffect(state.messages.size) {
+        if (state.messages.isNotEmpty()) {
+            listState.animateScrollToItem(state.messages.lastIndex)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -87,13 +100,18 @@ fun AiHelpScreen(viewModel: AiHelpViewModel) {
         Spacer(Modifier.height(ScholarDimens.space4))
 
         // Conversation or empty state
-        if (state.messages.isEmpty() && !state.sending) {
-            EmptyChat(onSuggestion = viewModel::send)
+        if (state.loading) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Text("Loading…", style = ScholarType.body, color = palette.textSecondary)
+            }
+        } else if (state.messages.isEmpty() && !state.sending) {
+            EmptyChat(onSuggestion = viewModel::send, reducedMotion = reducedMotion)
         } else {
             LazyColumn(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth(),
+                state = listState,
                 verticalArrangement = Arrangement.spacedBy(ScholarDimens.space2)
             ) {
                 items(state.messages, key = { it.id }) { message ->
@@ -171,20 +189,24 @@ fun AiHelpScreen(viewModel: AiHelpViewModel) {
                 )
             }
         }
+
+        // Clearance for the floating glass bottom nav (HomeScreen reserves 120dp).
+        Spacer(Modifier.height(ScholarDimens.navHeight + ScholarDimens.space6))
     }
 }
 
 @Composable
-private fun ColumnScope.EmptyChat(onSuggestion: (String) -> Unit) {
+private fun ColumnScope.EmptyChat(onSuggestion: (String) -> Unit, reducedMotion: Boolean) {
     val palette = ScholarThemeTokens.palette
     Column(
         modifier = Modifier
             .weight(1f)
-            .fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PigeonMascot(state = PigeonState.THINKING, sizeDp = 120)
+        Spacer(Modifier.height(ScholarDimens.space8))
+        PigeonMascot(state = PigeonState.THINKING, sizeDp = 96, reducedMotion = reducedMotion)
         Spacer(Modifier.height(ScholarDimens.space4))
         Text(
             "Ask me anything about what you're learning",
@@ -203,10 +225,12 @@ private fun ColumnScope.EmptyChat(onSuggestion: (String) -> Unit) {
             Box(
                 modifier = Modifier
                     .padding(vertical = ScholarDimens.space1)
+                    .heightIn(min = ScholarDimens.touchTarget)
                     .clip(RoundedCornerShape(ScholarDimens.radiusSmall))
                     .background(palette.primary.copy(alpha = 0.10f))
                     .clickable { onSuggestion(suggestion) }
-                    .padding(horizontal = ScholarDimens.space4, vertical = ScholarDimens.space2)
+                    .padding(horizontal = ScholarDimens.space4, vertical = ScholarDimens.space2),
+                contentAlignment = Alignment.Center
             ) {
                 Text(
                     suggestion,
@@ -216,6 +240,7 @@ private fun ColumnScope.EmptyChat(onSuggestion: (String) -> Unit) {
                 )
             }
         }
+        Spacer(Modifier.height(ScholarDimens.space4))
     }
 }
 

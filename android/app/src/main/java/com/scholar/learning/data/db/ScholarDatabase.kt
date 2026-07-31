@@ -123,11 +123,19 @@ interface NoteDao {
 
 @Dao
 interface ChatDao {
-    @Query("SELECT * FROM chat_messages ORDER BY createdAt ASC LIMIT 200")
+    /**
+     * Newest 200 messages, oldest→newest for display. Ordered by id (monotonic,
+     * unique) so tied timestamps can never flip the user/assistant order.
+     */
+    @Query("SELECT * FROM chat_messages WHERE id IN (SELECT id FROM chat_messages ORDER BY id DESC LIMIT 200) ORDER BY id ASC")
     fun observeRecent(): Flow<List<ChatMessageEntity>>
 
     @Insert
     suspend fun insert(message: ChatMessageEntity): Long
+
+    /** Drop rows beyond the newest 200 so history can't grow unbounded. */
+    @Query("DELETE FROM chat_messages WHERE id NOT IN (SELECT id FROM chat_messages ORDER BY id DESC LIMIT 200)")
+    suspend fun prune()
 
     @Query("DELETE FROM chat_messages")
     suspend fun clear()

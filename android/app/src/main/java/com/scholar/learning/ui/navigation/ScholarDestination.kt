@@ -29,8 +29,6 @@ object ScholarRoutes {
     const val HOME = "home"
     const val COURSES = "courses"
     const val CREATE = "create"
-    const val AI_HELP = "ai_help"
-    const val PROFILE = "profile"
 
     const val COURSE = "course/{courseId}"
     const val LESSON = "lesson/{courseId}/{lessonId}"

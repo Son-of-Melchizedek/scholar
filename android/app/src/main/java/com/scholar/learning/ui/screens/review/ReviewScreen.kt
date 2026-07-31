@@ -44,7 +44,8 @@ import com.scholar.learning.ui.theme.ScholarType
 @Composable
 fun ReviewScreen(
     viewModel: ReviewViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    reducedMotion: Boolean = false
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val palette = ScholarThemeTokens.palette
@@ -57,7 +58,7 @@ fun ReviewScreen(
     }
 
     if (state.done || state.due.isEmpty()) {
-        ReviewDone(dueCount = state.total, onRestart = viewModel::restart, onBack = onBack)
+        ReviewDone(dueCount = state.total, onRestart = viewModel::restart, onBack = onBack, reducedMotion = reducedMotion)
         return
     }
 
@@ -199,7 +200,7 @@ private fun GradeButton(label: String, color: Color, onClick: () -> Unit, modifi
 }
 
 @Composable
-private fun ReviewDone(dueCount: Int, onRestart: () -> Unit, onBack: () -> Unit) {
+private fun ReviewDone(dueCount: Int, onRestart: () -> Unit, onBack: () -> Unit, reducedMotion: Boolean) {
     val palette = ScholarThemeTokens.palette
     Column(
         modifier = Modifier
@@ -208,7 +209,7 @@ private fun ReviewDone(dueCount: Int, onRestart: () -> Unit, onBack: () -> Unit)
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        PigeonMascot(state = PigeonState.CELEBRATE, sizeDp = 140)
+        PigeonMascot(state = PigeonState.CELEBRATE, sizeDp = 140, reducedMotion = reducedMotion)
         Spacer(Modifier.height(ScholarDimens.space5))
         Text(
             if (dueCount == 0) "All caught up!" else "Review complete!",

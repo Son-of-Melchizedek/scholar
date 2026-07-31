@@ -47,6 +47,7 @@ import com.scholar.learning.ui.screens.review.ReviewScreen
 import com.scholar.learning.ui.screens.review.ReviewViewModel
 import com.scholar.learning.ui.theme.ScholarDimens
 import com.scholar.learning.ui.theme.ScholarTheme
+import com.scholar.learning.ui.theme.atmosphereFor
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +61,13 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Map the persisted dark-mode pref ("system"|"light"|"dark") to a boolean. */
+internal fun resolveDarkMode(mode: String?, systemDefault: Boolean): Boolean = when (mode) {
+    "dark" -> true
+    "light" -> false
+    else -> systemDefault // "system" or unset
+}
+
 @Composable
 fun ScholarApp(
     repository: ScholarRepository,
@@ -67,15 +75,13 @@ fun ScholarApp(
     navController: NavHostController = rememberNavController()
 ) {
     val prefsSnapshot by prefs.snapshot.collectAsStateWithLifecycle(initialValue = null)
-    val darkMode = when (prefsSnapshot?.darkMode) {
-        "dark" -> true
-        "light" -> false
-        else -> isSystemInDarkTheme()
-    }
+    val darkMode = resolveDarkMode(prefsSnapshot?.darkMode, isSystemInDarkTheme())
+    val atmosphere = atmosphereFor(prefsSnapshot?.theme ?: "aurora")
+    val reducedMotion = prefsSnapshot?.reducedMotion == true
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
-    ScholarTheme(darkMode = darkMode) {
+    ScholarTheme(darkMode = darkMode, atmosphere = atmosphere, reducedMotion = reducedMotion) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background
@@ -110,7 +116,7 @@ fun ScholarApp(
             }
             composable(ScholarDestination.AiHelp.route) {
                 val vm: AiHelpViewModel = viewModel(factory = AiHelpViewModel.factory(repository))
-                AiHelpScreen(viewModel = vm)
+                AiHelpScreen(viewModel = vm, reducedMotion = reducedMotion)
             }
             composable(ScholarDestination.Profile.route) {
                 val vm: ProfileViewModel = viewModel(factory = ProfileViewModel.factory(prefs))
@@ -118,7 +124,7 @@ fun ScholarApp(
             }
             composable(ScholarRoutes.REVIEW) {
                 val vm: ReviewViewModel = viewModel(factory = ReviewViewModel.factory(repository))
-                ReviewScreen(viewModel = vm, onBack = { navController.popBackStack() })
+                ReviewScreen(viewModel = vm, onBack = { navController.popBackStack() }, reducedMotion = reducedMotion)
             }
             composable(
                 route = ScholarRoutes.COURSE,

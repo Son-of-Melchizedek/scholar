@@ -78,6 +78,7 @@ class ScholarRepository(
                 role = role, content = content, courseId = courseId, lessonId = lessonId
             )
         )
+        db.chatDao().prune()
     }
 
     // ── Streak / XP ──────────────────────────────────────────────────────────
@@ -131,7 +132,7 @@ class ScholarRepository(
                 ChatMessageDto("system", AI_HELPER_SYSTEM),
                 ChatMessageDto("user", contextHeader + question)
             ),
-            temperature = 0.5
+            temperature = settings.temperature / 100.0
         )
     }
 
@@ -166,7 +167,7 @@ class ScholarRepository(
                 ChatMessageDto("system", COURSE_GENERATION_SYSTEM),
                 ChatMessageDto("user", prompt)
             ),
-            temperature = 0.6,
+            temperature = settings.temperature / 100.0,
             maxTokens = 4096
         )
 

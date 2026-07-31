@@ -113,14 +113,75 @@ val AuroraAtmosphere = ScholarAtmosphere(
     heroTint = Color(0x337657F6)
 )
 
+val OceanAtmosphere = ScholarAtmosphere(
+    name = "Ocean",
+    gradientStart = Color(0xFFE4F2FB),
+    gradientEnd = Color(0xFFF7FCFE),
+    particle = Color(0xFF2E86C1),
+    heroTint = Color(0x332E86C1)
+)
+
+val ForestAtmosphere = ScholarAtmosphere(
+    name = "Forest",
+    gradientStart = Color(0xFFE8F3E7),
+    gradientEnd = Color(0xFFF9FCF7),
+    particle = Color(0xFF3E8E5A),
+    heroTint = Color(0x333E8E5A)
+)
+
+val SunsetAtmosphere = ScholarAtmosphere(
+    name = "Sunset",
+    gradientStart = Color(0xFFFDEBE9),
+    gradientEnd = Color(0xFFFFF9F6),
+    particle = Color(0xFFD9705F),
+    heroTint = Color(0x33D9705F)
+)
+
+val SpaceAtmosphere = ScholarAtmosphere(
+    name = "Space",
+    gradientStart = Color(0xFFE9E8F7),
+    gradientEnd = Color(0xFFFAFAFE),
+    particle = Color(0xFF6C5CE7),
+    heroTint = Color(0x336C5CE7)
+)
+
+val MinimalAtmosphere = ScholarAtmosphere(
+    name = "Minimal",
+    gradientStart = Color(0xFFF3F3F4),
+    gradientEnd = Color(0xFFFCFCFC),
+    particle = Color(0xFF8A8A8E),
+    heroTint = Color(0x228A8A8E)
+)
+
+val ClassicAtmosphere = ScholarAtmosphere(
+    name = "Classic",
+    gradientStart = Color(0xFFFFF3E2),
+    gradientEnd = Color(0xFFFFFBF4),
+    particle = Color(0xFFC07B2F),
+    heroTint = Color(0x33C07B2F)
+)
+
+/** Map a persisted theme id (ScholarPrefs.theme) to its atmosphere. */
+fun atmosphereFor(themeId: String): ScholarAtmosphere = when (themeId) {
+    "ocean" -> OceanAtmosphere
+    "forest" -> ForestAtmosphere
+    "sunset" -> SunsetAtmosphere
+    "space" -> SpaceAtmosphere
+    "minimal" -> MinimalAtmosphere
+    "classic" -> ClassicAtmosphere
+    else -> AuroraAtmosphere
+}
+
 val ScholarPaletteLocal = staticCompositionLocalOf { LightScholarPalette }
 val ScholarAtmosphereLocal = staticCompositionLocalOf { AuroraAtmosphere }
 val ScholarIsDarkLocal = staticCompositionLocalOf { false }
+val ScholarReducedMotionLocal = staticCompositionLocalOf { false }
 
 object ScholarThemeTokens {
     val palette: ScholarPalette @Composable get() = ScholarPaletteLocal.current
     val atmosphere: ScholarAtmosphere @Composable get() = ScholarAtmosphereLocal.current
     val isDark: Boolean @Composable get() = ScholarIsDarkLocal.current
+    val reducedMotion: Boolean @Composable get() = ScholarReducedMotionLocal.current
 }
 
 private val ScholarShapes = Shapes(
@@ -136,6 +197,7 @@ fun ScholarTheme(
     darkMode: Boolean = false,
     palette: ScholarPalette = if (darkMode) DarkScholarPalette else LightScholarPalette,
     atmosphere: ScholarAtmosphere = AuroraAtmosphere,
+    reducedMotion: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (darkMode) {
@@ -179,7 +241,8 @@ fun ScholarTheme(
     CompositionLocalProvider(
         ScholarPaletteLocal provides palette,
         ScholarAtmosphereLocal provides atmosphere,
-        ScholarIsDarkLocal provides darkMode
+        ScholarIsDarkLocal provides darkMode,
+        ScholarReducedMotionLocal provides reducedMotion
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

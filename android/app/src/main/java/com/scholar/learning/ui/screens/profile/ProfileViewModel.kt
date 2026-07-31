@@ -9,6 +9,7 @@ import com.scholar.learning.data.llm.ProviderPreset
 import com.scholar.learning.data.llm.ProviderPresets
 import com.scholar.learning.data.prefs.ScholarPrefs
 import com.scholar.learning.data.prefs.ScholarPrefs.PrefsSnapshot
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -17,13 +18,17 @@ import kotlinx.coroutines.launch
 data class ProfileUiState(
     val prefs: PrefsSnapshot = PrefsSnapshot(),
     val loading: Boolean = true,
-    // Editable provider fields (staged until Save)
+    // Staged provider selection + fields — committed only by saveProvider().
+    // Deliberately NOT overwritten by prefs.snapshot emissions after the first:
+    // unrelated pref writes (theme/dark mode) must not destroy typed-but-unsaved
+    // values (adversarial audit: stagedProviderFieldsSurviveUnrelatedPrefsWrite).
+    val selectedProvider: String = "deepseek",
     val baseUrl: String = "",
     val apiKey: String = "",
     val model: String = "",
     val savedFlash: Boolean = false
 ) {
-    val preset: ProviderPreset get() = ProviderPresets.byId(prefs.provider)
+    val preset: ProviderPreset get() = ProviderPresets.byId(selectedProvider)
 }
 
 /**
@@ -39,43 +44,50 @@ class ProfileViewModel(
 
     init {
         viewModelScope.launch {
+            // Seed staging from the persisted snapshot once, BEFORE collecting —
+            // a delayed first emission must never clobber fields the user is
+            // already editing (adversarial audit: stagedProviderFieldsSurvive*).
+            val s = prefs.current()
+            _state.update {
+                it.copy(
+                    prefs = s,
+                    loading = false,
+                    selectedProvider = s.provider,
+                    baseUrl = s.baseUrl,
+                    apiKey = s.apiKey,
+                    model = s.model
+                )
+            }
             prefs.snapshot.collect { snapshot ->
-                _state.update {
-                    it.copy(
-                        prefs = snapshot,
-                        loading = false,
-                        baseUrl = snapshot.baseUrl,
-                        apiKey = snapshot.apiKey,
-                        model = snapshot.model
-                    )
-                }
+                // Only persisted prefs update; staged fields stay staged.
+                _state.update { it.copy(prefs = snapshot, loading = false) }
             }
         }
     }
 
-    fun setProfileName(name: String) = launch { prefs.setProfileName(name) }
+    fun setProfileName(name: String) = viewModelScope.launch { prefs.setProfileName(name) }
 
-    fun setTheme(id: String) = launch { prefs.setTheme(id) }
+    fun setTheme(id: String) = viewModelScope.launch { prefs.setTheme(id) }
 
-    fun setDarkMode(mode: String) = launch { prefs.setDarkMode(mode) }
+    fun setDarkMode(mode: String) = viewModelScope.launch { prefs.setDarkMode(mode) }
 
-    fun setDailyGoal(n: Int) = launch { prefs.setDailyGoal(n) }
+    fun setDailyGoal(n: Int) = viewModelScope.launch { prefs.setDailyGoal(n) }
 
-    fun setTemperature(t: Int) = launch { prefs.setTemperature(t) }
+    /** Adjust by a delta — atomic inside DataStore, rapid taps can't lose updates. */
+    fun setDailyGoalDelta(delta: Int) = viewModelScope.launch { prefs.adjustDailyGoal(delta) }
 
-    fun toggleReducedMotion() = launch {
-        prefs.setReducedMotion(!_state.value.prefs.reducedMotion)
-    }
+    fun setTemperature(t: Int) = viewModelScope.launch { prefs.setTemperature(t) }
 
-    /** Switch provider — resets the staged fields to the preset's defaults. */
+    /** Toggle is atomic inside DataStore — rapid double-taps toggle twice. */
+    fun toggleReducedMotion() = viewModelScope.launch { prefs.toggleReducedMotion() }
+
+    /** Switch provider: stage the selection + preset base URL. Staged key/model survive. */
     fun selectProvider(id: String) {
         val preset = ProviderPresets.byId(id)
         _state.update {
             it.copy(
-                prefs = it.prefs.copy(provider = id),
-                baseUrl = if (id == "custom") "" else preset.baseUrl,
-                apiKey = if (preset.requiresKey) it.apiKey else "",
-                model = ""
+                selectedProvider = id,
+                baseUrl = preset.baseUrl // CUSTOM.baseUrl is already "" — no special case
             )
         }
     }
@@ -86,17 +98,17 @@ class ProfileViewModel(
 
     fun saveProvider() {
         val s = _state.value
-        launch {
-            prefs.setProviderSettings(s.prefs.provider, s.baseUrl.trim(), s.apiKey.trim(), s.model.trim())
+        viewModelScope.launch {
+            prefs.setProviderSettings(s.selectedProvider, s.baseUrl.trim(), s.apiKey.trim(), s.model.trim())
             _state.update { it.copy(savedFlash = true) }
-            kotlinx.coroutines.delay(1200)
+            delay(SAVED_FLASH_MS)
             _state.update { it.copy(savedFlash = false) }
         }
     }
 
-    private fun launch(block: suspend () -> Unit) = viewModelScope.launch { block() }
-
     companion object {
+        const val SAVED_FLASH_MS = 1200L
+
         fun factory(prefs: ScholarPrefs): ViewModelProvider.Factory =
             viewModelFactory {
                 initializer { ProfileViewModel(prefs) }

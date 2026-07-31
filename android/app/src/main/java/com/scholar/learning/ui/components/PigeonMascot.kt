@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.dp
+import com.scholar.learning.ui.theme.ScholarThemeTokens
 
 /**
  * Scholar mascot — the golden pigeon (§7).
@@ -54,13 +55,16 @@ fun PigeonMascot(
     state: PigeonState = PigeonState.IDLE,
     modifier: Modifier = Modifier,
     sizeDp: Int = 120,
-    reducedMotion: Boolean = false
+    reducedMotion: Boolean? = null
 ) {
+    // Default comes from the theme's reduced-motion local so every call site
+    // honors the setting without threading a parameter through every screen.
+    val effectiveReducedMotion = reducedMotion ?: ScholarThemeTokens.reducedMotion
     val transition = rememberInfiniteTransition(label = "pigeon")
 
     // Idle breathing: 1.00 → 1.035 → 1.00, ~2.8s cycle.
     // Reduced motion: NO perpetual animation at all — static frame.
-    val breathe by if (reducedMotion) {
+    val breathe by if (effectiveReducedMotion) {
         androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(1f) }
     } else {
         transition.animateFloat(
@@ -75,7 +79,7 @@ fun PigeonMascot(
     }
 
     // Blink: mostly 1.0 (open), dips to 0.1 (closed) every ~3.6s
-    val blink by if (reducedMotion) {
+    val blink by if (effectiveReducedMotion) {
         androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(1f) }
     } else {
         transition.animateFloat(
@@ -88,13 +92,13 @@ fun PigeonMascot(
             label = "blinkPhase"
         )
     }
-    val eyeOpen = if (reducedMotion) 1f
+    val eyeOpen = if (effectiveReducedMotion) 1f
     else if (blink > 0.92f) 1f
     else if (blink > 0.88f) 0.1f
     else 1f
 
     // Thinking bob: gentle vertical drift
-    val bob by if (reducedMotion) {
+    val bob by if (effectiveReducedMotion) {
         androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0.5f) }
     } else {
         transition.animateFloat(
@@ -113,7 +117,7 @@ fun PigeonMascot(
         animationSpec = tween(220), label = "celebrateScale"
     )
 
-    val wave by if (reducedMotion) {
+    val wave by if (effectiveReducedMotion) {
         androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(0f) }
     } else {
         transition.animateFloat(
@@ -137,7 +141,7 @@ fun PigeonMascot(
             wave = wave,
             eyeOpen = eyeOpen,
             celebrateScale = celebrateScale,
-            reducedMotion = reducedMotion
+            reducedMotion = effectiveReducedMotion
         )
     }
 }

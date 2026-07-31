@@ -85,10 +85,13 @@ class ProfileViewModelTest {
         pumpLooper()
         vm.selectProvider("deepseek")
         assertEquals("https://api.deepseek.com/v1", vm.state.value.baseUrl)
-        assertEquals("deepseek", vm.state.value.prefs.provider)
+        assertEquals("deepseek", vm.state.value.selectedProvider)
+        // Staged API key survives switching through a no-key provider.
+        vm.onApiKeyChange("sk-typed")
         vm.selectProvider("ollama")
-        assertEquals("", vm.state.value.apiKey)
+        assertEquals("sk-typed", vm.state.value.apiKey)
         assertEquals("http://10.0.2.2:11434/v1", vm.state.value.baseUrl)
+        assertEquals("ollama", vm.state.value.selectedProvider)
     }
 
     @Test

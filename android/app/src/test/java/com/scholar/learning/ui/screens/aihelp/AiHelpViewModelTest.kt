@@ -93,9 +93,12 @@ class AiHelpViewModelTest {
 
         assertEquals(2, calls)
         assertNull(vm.state.value.error)
+        // Retry reuses the persisted user message — no duplicate.
         val msgs = vm.state.value.messages
-        assertEquals(3, msgs.size) // user (failed), user (retry), assistant
-        assertEquals("Recovered answer", msgs.last().content)
+        assertEquals(2, msgs.size)
+        assertEquals("user", msgs[0].role)
+        assertEquals("assistant", msgs[1].role)
+        assertEquals("Recovered answer", msgs[1].content)
     }
 
     @Test

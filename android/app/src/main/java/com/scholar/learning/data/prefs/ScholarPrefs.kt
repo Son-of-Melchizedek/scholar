@@ -103,6 +103,17 @@ class ScholarPrefs(private val context: Context) {
 
     suspend fun setReducedMotion(v: Boolean) = context.dataStore.edit { it[Keys.REDUCED_MOTION] = v }
 
+    /** Atomic toggle — read+write inside one edit so rapid double-taps toggle twice. */
+    suspend fun toggleReducedMotion() = context.dataStore.edit {
+        it[Keys.REDUCED_MOTION] = !(it[Keys.REDUCED_MOTION] ?: false)
+    }
+
+    /** Atomic delta — read+write inside one edit so rapid taps can't lose increments. */
+    suspend fun adjustDailyGoal(delta: Int) = context.dataStore.edit {
+        val current = it[Keys.DAILY_GOAL] ?: 3
+        it[Keys.DAILY_GOAL] = (current + delta).coerceIn(1, 20)
+    }
+
     suspend fun setProfileName(name: String) = context.dataStore.edit { it[Keys.PROFILE_NAME] = name }
 
     /** Streak maintenance: call once per app open. Returns updated streak. */
