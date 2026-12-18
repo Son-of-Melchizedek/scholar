@@ -1,6 +1,8 @@
-# Scholar
+# Scholar — desktop + mobile
 
-An AI study companion: a native Android app (Jetpack Compose) with a companion web build.
+An AI study companion: a native Android app (Jetpack Compose) and a self-contained web app that runs on desktop and phone browsers.
+
+**Open the web app:** https://son-of-melchizedek.github.io/scholar/
 
 ## Structure
 
@@ -9,9 +11,17 @@ An AI study companion: a native Android app (Jetpack Compose) with a companion w
 | `android/` | Jetpack Compose app — package `com.scholar.learning`. |
 | `android/app/src/main/java/com/scholar/learning/data/` | Repository, Room database, LLM client, provider models, prefs. |
 | `android/app/src/main/java/com/scholar/learning/ui/` | Screens and the glass component set (nav, surfaces). |
-| `web/scholar.html` | Companion web build — one self-contained file (~132 KB). |
+| `web/scholar.html` | Web app (desktop + mobile) — one self-contained file, no build step. |
+| `.github/workflows/pages.yml` | Publishes `web/scholar.html` to GitHub Pages as `index.html`. |
 | `tests/` | Test suite, including LLM error-leak audits. |
 | `dist/` | Build output. |
+
+## Web app (v4)
+
+- **Socratic Tutor** — a MODE toggle in Ask Scholar that runs the Jane Street `socratic-tutor` protocol: the model asks one question at a time, starts with a short diagnostic, earns levels 0–5 per subskill, never flatters, runs spaced review, and answers the commands `show progress`, `harder`, `easier`, `just tell me`. The model ends every reply with a fenced `socratic` JSON state block; the app strips it from the bubble, stores it in `localStorage['scholar.socratic']`, and renders the live skill map.
+- **Next 5 minutes** — one card on Home that picks the single best next action from the learner's own data: due reviews first, then the next uncleared stage, then the weakest Socratic subskill to re-test.
+- **Draft recovery** — the chat draft is saved per thread and restored after a reload.
+- Everything else from v3 stays: courses, streaming lessons, review queue with spaced repetition, export/import, themes, light/dark.
 
 ## Branches
 
